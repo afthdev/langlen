@@ -89,11 +89,11 @@ function renderRaccoonIcon(size, maskable) {
       }
       if (alpha === 0) continue;
 
-      // Raccoon bandit slate gradient background (#465066 -> #2F3748)
+      // Warm honey-yellow gradient background (#E9B33C -> #D49620)
       const t = (x + y) / (size * 2);
-      let r = Math.round(70 * (1 - t) + 47 * t);
-      let g = Math.round(80 * (1 - t) + 55 * t);
-      let b = Math.round(102 * (1 - t) + 72 * t);
+      let r = Math.round(233 * (1 - t) + 212 * t);
+      let g = Math.round(179 * (1 - t) + 150 * t);
+      let b = Math.round(60 * (1 - t) + 32 * t);
 
       // Normalized coordinates centered at (32, 32)
       const nx = 32 + (x - ox) / s;
@@ -119,11 +119,11 @@ function renderRaccoonIcon(size, maskable) {
         b = 227;
       }
 
-      // Main raccoon head (#707B93)
+      // Main raccoon head (#5D667B)
       if (inEllipse(nx, ny, 32, 34.5, 20, 16)) {
-        r = 112;
-        g = 123;
-        b = 147;
+        r = 93;
+        g = 102;
+        b = 123;
       }
 
       // Forehead stripe
@@ -187,11 +187,11 @@ function renderRaccoonIcon(size, maskable) {
         b = 50;
       }
 
-      // Woodland copper scarf accent (#E07A38)
-      if (inRoundedRect(nx, ny, 21, 50.8, 22, 4.8, 2.4)) {
-        r = 224;
-        g = 122;
-        b = 56;
+      // Charcoal collar accent (#252C3D)
+      if (inRoundedRect(nx, ny, 22, 51.2, 20, 4.4, 2.2)) {
+        r = 37;
+        g = 44;
+        b = 61;
       }
 
       rgba[idx] = r;

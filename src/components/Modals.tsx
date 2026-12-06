@@ -11,8 +11,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import type { ThemePreference, UserState } from '../types/langlen';
-import { DAILY_GOAL_XP, HEART_REFILL_COST, MAX_HEARTS, STREAK_FREEZE_COST } from '../lib/storage';
+import type { DailyGoalOption, ThemePreference, UserState } from '../types/langlen';
+import { HEART_REFILL_COST, MAX_HEARTS, STREAK_FREEZE_COST } from '../lib/storage';
 
 interface SettingsModalProps {
   state: UserState;
@@ -20,6 +20,7 @@ interface SettingsModalProps {
   onToggleSound: () => void;
   onToggleRomaji: () => void;
   onChangeTheme: (theme: ThemePreference) => void;
+  onChangeDailyGoal: (goal: DailyGoalOption) => void;
   onResetProgress: () => void;
 }
 
@@ -29,6 +30,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleSound,
   onToggleRomaji,
   onChangeTheme,
+  onChangeDailyGoal,
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
@@ -75,14 +77,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </button>
           </div>
 
-          <div className="setting-row">
-            <div>
-              <strong>Daily XP Goal</strong>
-              <p>Standard daily target for every learner</p>
+          <div className="setting-block">
+            <strong>Daily XP Goal</strong>
+            <div className="segmented-row">
+              {([30, 50, 100] as const).map((goal) => (
+                <button
+                  key={goal}
+                  type="button"
+                  className={`seg-btn ${state.dailyGoalXp === goal ? 'active' : ''}`}
+                  onClick={() => onChangeDailyGoal(goal)}
+                >
+                  {goal === 30 ? 'Casual · 30' : goal === 50 ? 'Regular · 50' : 'Focused · 100'}
+                </button>
+              ))}
             </div>
-            <span className="fixed-goal-badge" aria-label={`Standard daily goal: ${DAILY_GOAL_XP} XP`}>
-              {DAILY_GOAL_XP} XP / day
-            </span>
           </div>
 
           <div className="setting-block">

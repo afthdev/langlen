@@ -98,9 +98,9 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
         </>
       )}
 
-      {/* Woodland copper explorer scarf */}
-      <rect x="23.5" y="44" width="33" height="7.5" rx="3.75" fill="#E07A38" />
-      <path d="M46 49.5 L53 58.5 L45 57.5 Z" fill="#C45E20" />
+      {/* Warm honey-yellow explorer scarf */}
+      <rect x="23.5" y="44" width="33" height="7.5" rx="3.75" fill="#E8B03A" />
+      <path d="M46 49.5 L53 58.5 L45 57.5 Z" fill="#C78D1E" />
 
       {/* Rounded raccoon ears */}
       <path d="M17 27 C14 16 19 9 29 14 L32 20 Z" fill="#3C4559" />
@@ -224,11 +224,11 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
         />
       )}
 
-      {/* Warm copper sparkle when cheering */}
+      {/* Warm honey sparkle when cheering */}
       {mood === 'cheer' && (
         <path
           d="M66 9 L67.8 13.2 L72 15 L67.8 16.8 L66 21 L64.2 16.8 L60 15 L64.2 13.2 Z"
-          fill="#E07A38"
+          fill="#E8B03A"
         />
       )}
     </svg>
@@ -247,19 +247,19 @@ export const RaccoonMark: React.FC<{ size?: number }> = ({ size = 28 }) => (
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
   >
-    <rect width="36" height="36" rx="11" fill="#465066" />
+    <rect width="36" height="36" rx="11" fill="#E2A72E" />
     {/* Ears */}
     <path d="M7.5 14 C6.5 9.2 9 6.5 13.5 8.5 L15 11.5 Z" fill="#2A3142" />
     <path d="M28.5 14 C29.5 9.2 27 6.5 22.5 8.5 L21 11.5 Z" fill="#2A3142" />
-    <path d="M9.2 12.6 C8.7 10 10.2 8.5 12.6 9.8 Z" fill="#F3ECE3" />
-    <path d="M26.8 12.6 C27.3 10 25.8 8.5 23.4 9.8 Z" fill="#F3ECE3" />
+    <path d="M9.2 12.6 C8.7 10 10.2 8.5 12.6 9.8 Z" fill="#F7F3EC" />
+    <path d="M26.8 12.6 C27.3 10 25.8 8.5 23.4 9.8 Z" fill="#F7F3EC" />
     {/* Head */}
-    <ellipse cx="18" cy="19.5" rx="11.2" ry="9.2" fill="#707B93" />
+    <ellipse cx="18" cy="19.5" rx="11.2" ry="9.2" fill="#5D667B" />
     {/* Bandit mask */}
     <ellipse cx="12.8" cy="19" rx="4.8" ry="3.6" transform="rotate(-10 12.8 19)" fill="#222938" />
     <ellipse cx="23.2" cy="19" rx="4.8" ry="3.6" transform="rotate(10 23.2 19)" fill="#222938" />
     {/* Snout */}
-    <ellipse cx="18" cy="24" rx="6.4" ry="4" fill="#F7F3EC" />
+    <ellipse cx="18" cy="24" rx="6.4" ry="4" fill="#F9F6F0" />
     {/* Eyes */}
     <circle cx="13" cy="18.8" r="2.2" fill="#FFFFFF" />
     <circle cx="23" cy="18.8" r="2.2" fill="#FFFFFF" />
@@ -267,7 +267,7 @@ export const RaccoonMark: React.FC<{ size?: number }> = ({ size = 28 }) => (
     <circle cx="22.7" cy="18.8" r="1.2" fill="#181D29" />
     {/* Nose */}
     <ellipse cx="18" cy="22.6" rx="2" ry="1.4" fill="#1E2432" />
-    {/* Subtle copper collar accent */}
-    <rect x="12" y="28.2" width="12" height="2.6" rx="1.3" fill="#E07A38" />
+    {/* Charcoal collar accent */}
+    <rect x="12.5" y="28.4" width="11" height="2.4" rx="1.2" fill="#2A3142" />
   </svg>
 );

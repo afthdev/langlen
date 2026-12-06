@@ -1,134 +1,137 @@
 /* ==========================================================================
    LangLen — Minimalist, Playful Language Learning Design System
-   Raccoon-inspired Bandit Slate, Warm Cream & Woodland Copper theme
+   Warm neutral ivory + soft honey-yellow Raccoon palette
    ========================================================================== */
 
 :root {
-  --bg: #f8f6f2;
+  --bg: #fbfaf6;
   --surface: #ffffff;
-  --surface-muted: #efece6;
-  --border: #e3dfd7;
-  --border-strong: #cfc9be;
-  --text: #1c212e;
-  --text-muted: #5a6275;
-  --text-soft: #80889b;
+  --surface-muted: #f3f0e8;
+  --border: #e7e2d6;
+  --border-strong: #d6cfc0;
+  --text: #1f232c;
+  --text-muted: #606572;
+  --text-soft: #8a8f9c;
 
-  /* Raccoon primary palette (Bandit Slate-Indigo) */
-  --brand: #465066;
-  --brand-light: #64708a;
-  --brand-shadow: #2f3748;
-  --brand-ink: #343d50;
-  --brand-soft: #eef0f5;
-  --brand-border: #c7cedd;
+  /* Warm Neutral Honey-Yellow primary palette (friendly, refined, not flashy) */
+  --brand: #e2a72e;
+  --brand-light: #efbe4f;
+  --brand-shadow: #bd8317;
+  --brand-ink: #946008;
+  --brand-on-fill: #231d11;
+  --brand-soft: #fdf7e7;
+  --brand-border: #efd79b;
 
-  /* Primary token aliases mapped to Raccoon palette */
+  /* Primary token aliases */
   --emerald: var(--brand);
   --emerald-dark: var(--brand-ink);
   --emerald-soft: var(--brand-soft);
   --emerald-border: var(--brand-border);
 
-  /* Semantic success (Woodland Moss Sage — quiz correct feedback) */
-  --success: #3c8c6c;
-  --success-dark: #2a6e53;
-  --success-soft: #edf7f2;
-  --success-border: #b4dfcb;
+  /* Semantic success (Soft Woodland Sage — quiz correct feedback) */
+  --success: #2f9a71;
+  --success-dark: #217856;
+  --success-soft: #ecf8f2;
+  --success-border: #b3e2cc;
 
-  /* Warm Woodland Copper (Raccoon scarf, streaks & goal celebrations) */
-  --amber: #e07a38;
-  --amber-dark: #be5b1f;
-  --amber-shadow: #b5541a;
-  --amber-soft: #fff4ec;
+  /* Warm Apricot-Terracotta (Streaks, completed milestones & combos) */
+  --amber: #df7a38;
+  --amber-dark: #b95a1e;
+  --amber-shadow: #b35318;
+  --amber-soft: #fff3ea;
 
-  /* Woodland Berry Rose (Hearts & error cues) */
-  --rose: #e04f67;
-  --rose-dark: #c43650;
+  /* Soft Coral-Rose (Hearts & error cues) */
+  --rose: #e2556b;
+  --rose-dark: #c43850;
   --rose-soft: #fff1f3;
 
-  /* Twilight Sky (Gems & calm highlights) */
-  --sky: #3b82b8;
-  --sky-dark: #286799;
-  --sky-soft: #eff6fc;
+  /* Calm Sky (Gems & secondary accents) */
+  --sky: #3b89c4;
+  --sky-dark: #276ba0;
+  --sky-soft: #eef7fd;
 
-  /* Dusk Plum (Stories & creative accents) */
-  --violet: #7c5ca8;
-  --violet-dark: #63448f;
-  --violet-soft: #f5f1fa;
+  /* Soft Dusk Violet (Stories & creative units) */
+  --violet: #7f60b0;
+  --violet-dark: #644594;
+  --violet-soft: #f5f1fb;
 
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 24px;
-  --shadow-sm: 0 2px 10px rgba(28, 33, 46, 0.05);
-  --shadow-md: 0 10px 30px rgba(28, 33, 46, 0.08);
+  --shadow-sm: 0 2px 10px rgba(31, 35, 44, 0.04);
+  --shadow-md: 0 10px 30px rgba(31, 35, 44, 0.07);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #12151c;
-    --surface: #191e29;
-    --surface-muted: #222938;
-    --border: #2c3547;
-    --border-strong: #3d485e;
-    --text: #f3f1ec;
-    --text-muted: #a1abbf;
-    --text-soft: #788299;
+    --bg: #15171d;
+    --surface: #1d2028;
+    --surface-muted: #262a34;
+    --border: #313643;
+    --border-strong: #434959;
+    --text: #f6f4ee;
+    --text-muted: #a6abb8;
+    --text-soft: #7d8392;
 
-    --brand: #5d6a87;
-    --brand-light: #7c8aa8;
-    --brand-shadow: #31394d;
-    --brand-ink: #c5cfe3;
-    --brand-soft: rgba(124, 138, 168, 0.16);
-    --brand-border: rgba(155, 169, 198, 0.34);
+    --brand: #e4ad3b;
+    --brand-light: #f0c25d;
+    --brand-shadow: #a97616;
+    --brand-ink: #f3c96b;
+    --brand-on-fill: #1f1a10;
+    --brand-soft: rgba(228, 173, 59, 0.14);
+    --brand-border: rgba(228, 173, 59, 0.34);
 
-    --success: #4ea582;
-    --success-dark: #7ad0ad;
-    --success-soft: rgba(78, 165, 130, 0.16);
-    --success-border: rgba(78, 165, 130, 0.36);
+    --success: #45af86;
+    --success-dark: #74d3ae;
+    --success-soft: rgba(69, 175, 134, 0.15);
+    --success-border: rgba(69, 175, 134, 0.35);
 
-    --amber: #ea8b4b;
+    --amber: #e88848;
     --amber-dark: #f4a46a;
-    --amber-shadow: #b85b22;
-    --amber-soft: rgba(234, 139, 75, 0.16);
+    --amber-shadow: #b5571f;
+    --amber-soft: rgba(232, 136, 72, 0.16);
 
-    --rose-soft: rgba(224, 79, 103, 0.16);
-    --sky-soft: rgba(59, 130, 184, 0.16);
-    --violet-soft: rgba(124, 92, 168, 0.16);
-    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --rose-soft: rgba(226, 85, 107, 0.16);
+    --sky-soft: rgba(59, 137, 196, 0.16);
+    --violet-soft: rgba(127, 96, 176, 0.16);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #12151c;
-  --surface: #191e29;
-  --surface-muted: #222938;
-  --border: #2c3547;
-  --border-strong: #3d485e;
-  --text: #f3f1ec;
-  --text-muted: #a1abbf;
-  --text-soft: #788299;
+  --bg: #15171d;
+  --surface: #1d2028;
+  --surface-muted: #262a34;
+  --border: #313643;
+  --border-strong: #434959;
+  --text: #f6f4ee;
+  --text-muted: #a6abb8;
+  --text-soft: #7d8392;
 
-  --brand: #5d6a87;
-  --brand-light: #7c8aa8;
-  --brand-shadow: #31394d;
-  --brand-ink: #c5cfe3;
-  --brand-soft: rgba(124, 138, 168, 0.16);
-  --brand-border: rgba(155, 169, 198, 0.34);
+  --brand: #e4ad3b;
+  --brand-light: #f0c25d;
+  --brand-shadow: #a97616;
+  --brand-ink: #f3c96b;
+  --brand-on-fill: #1f1a10;
+  --brand-soft: rgba(228, 173, 59, 0.14);
+  --brand-border: rgba(228, 173, 59, 0.34);
 
-  --success: #4ea582;
-  --success-dark: #7ad0ad;
-  --success-soft: rgba(78, 165, 130, 0.16);
-  --success-border: rgba(78, 165, 130, 0.36);
+  --success: #45af86;
+  --success-dark: #74d3ae;
+  --success-soft: rgba(69, 175, 134, 0.15);
+  --success-border: rgba(69, 175, 134, 0.35);
 
-  --amber: #ea8b4b;
+  --amber: #e88848;
   --amber-dark: #f4a46a;
-  --amber-shadow: #b85b22;
-  --amber-soft: rgba(234, 139, 75, 0.16);
+  --amber-shadow: #b5571f;
+  --amber-soft: rgba(232, 136, 72, 0.16);
 
-  --rose-soft: rgba(224, 79, 103, 0.16);
-  --sky-soft: rgba(59, 130, 184, 0.16);
-  --violet-soft: rgba(124, 92, 168, 0.16);
-  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --rose-soft: rgba(226, 85, 107, 0.16);
+  --sky-soft: rgba(59, 137, 196, 0.16);
+  --violet-soft: rgba(127, 96, 176, 0.16);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
 *,
@@ -376,12 +379,12 @@ button {
 
 .btn-primary {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--brand-on-fill);
   box-shadow: 0 4px 0 var(--brand-shadow);
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.03);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -551,6 +554,7 @@ button {
   --unit-accent: var(--brand);
   --unit-accent-dark: var(--brand-ink);
   --unit-accent-shadow: var(--brand-shadow);
+  --unit-accent-on: var(--brand-on-fill);
   --unit-soft: var(--brand-soft);
 }
 
@@ -558,6 +562,7 @@ button {
   --unit-accent: var(--sky);
   --unit-accent-dark: var(--sky-dark);
   --unit-accent-shadow: var(--sky-dark);
+  --unit-accent-on: #ffffff;
   --unit-soft: var(--sky-soft);
 }
 
@@ -565,6 +570,7 @@ button {
   --unit-accent: var(--amber);
   --unit-accent-dark: var(--amber-dark);
   --unit-accent-shadow: var(--amber-shadow);
+  --unit-accent-on: #ffffff;
   --unit-soft: var(--amber-soft);
 }
 
@@ -572,6 +578,7 @@ button {
   --unit-accent: var(--violet);
   --unit-accent-dark: var(--violet-dark);
   --unit-accent-shadow: var(--violet-dark);
+  --unit-accent-on: #ffffff;
   --unit-soft: var(--violet-soft);
 }
 
@@ -579,6 +586,7 @@ button {
   --unit-accent: var(--rose);
   --unit-accent-dark: var(--rose-dark);
   --unit-accent-shadow: var(--rose-dark);
+  --unit-accent-on: #ffffff;
   --unit-soft: var(--rose-soft);
 }
 
@@ -711,7 +719,7 @@ button {
 
 .lesson-node.current {
   background: var(--unit-accent);
-  color: #ffffff;
+  color: var(--unit-accent-on);
   box-shadow: 0 6px 0 var(--unit-accent-shadow), 0 0 0 8px var(--unit-soft);
 }
 
@@ -1043,7 +1051,7 @@ button {
   border-radius: 26px;
   border: none;
   background: var(--brand);
-  color: #ffffff;
+  color: var(--brand-on-fill);
   box-shadow: 0 6px 0 var(--brand-shadow);
   display: grid;
   place-items: center;
@@ -1824,6 +1832,11 @@ button {
   cursor: not-allowed;
 }
 
+.goal-pills {
+  display: flex;
+  gap: 6px;
+}
+
 .bar-chart-wrap {
   position: relative;
   height: 170px;
@@ -2437,21 +2450,6 @@ button {
   }
 }
 
-.fixed-goal-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--brand-soft);
-  border: 1px solid var(--brand-border);
-  color: var(--brand-ink);
-  font-size: 0.8rem;
-  font-weight: 800;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
 @media (max-width: 640px) {
   .topbar-inner {
     padding: 10px 12px;
@@ -2582,8 +2580,8 @@ button {
 }
 
 .roadmap-step.now .roadmap-dot {
-  background: var(--emerald);
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--brand-on-fill);
 }
 
 .roadmap-step.past .roadmap-dot {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DAILY_GOAL_XP,
   DAILY_KANA_XP,
   claimDailyQuest,
   createDefaultState,
@@ -114,17 +113,17 @@ describe('LangLen storage, daily record, streak & daily Hiragana engine', () => 
     expect(getStoriesForLanguage('en').length).toBe(6);
   });
 
-  it('completes and claims daily quests cleanly using standard 50 XP goal', () => {
+  it('completes and claims daily quests cleanly', () => {
     const now = new Date(2026, 5, 10, 12, 0).getTime();
     let state = createDefaultState(now);
-    expect(state.dailyGoalXp).toBe(DAILY_GOAL_XP);
+    state = { ...state, dailyGoalXp: 30 };
 
     state = recordCompletedSession(state, {
       language: 'ja',
       lessonId: 'ja-u0-l1',
       lessonTitle: 'The 5 Pure Vowels',
       mode: 'lesson',
-      xpEarned: 55,
+      xpEarned: 35,
       accuracy: 100,
       bestCombo: 5,
       vocabIds: [],
@@ -133,8 +132,7 @@ describe('LangLen storage, daily record, streak & daily Hiragana engine', () => 
 
     const quests = getDailyQuests(state, now);
     const xpQuest = quests.find((q) => q.id === 'q-daily-xp');
-    expect(xpQuest?.target).toBe(50);
-    expect(xpQuest?.current).toBe(50);
+    expect(xpQuest?.current).toBe(30);
     expect(xpQuest?.claimed).toBe(false);
 
     const gemsBefore = state.gems;
@@ -143,7 +141,7 @@ describe('LangLen storage, daily record, streak & daily Hiragana engine', () => 
     expect(getDailyQuests(state, now).find((q) => q.id === 'q-daily-xp')?.claimed).toBe(true);
   });
 
-  it('sanitizes tampered or legacy dailyGoalXp values to standard 50 XP', () => {
+  it('sanitizes tampered localStorage values safely while preserving valid dailyGoalXp options', () => {
     const sanitized = sanitizeState({
       activeLanguage: 'fr',
       dailyGoalXp: 9999,
@@ -157,7 +155,7 @@ describe('LangLen storage, daily record, streak & daily Hiragana engine', () => 
     expect(sanitized.gems).toBe(100_000);
     expect(sanitized.settings.theme).toBe('system');
 
-    expect(sanitizeState({ dailyGoalXp: 30 }).dailyGoalXp).toBe(50);
-    expect(sanitizeState({ dailyGoalXp: 100 }).dailyGoalXp).toBe(50);
+    expect(sanitizeState({ dailyGoalXp: 30 }).dailyGoalXp).toBe(30);
+    expect(sanitizeState({ dailyGoalXp: 100 }).dailyGoalXp).toBe(100);
   });
 });

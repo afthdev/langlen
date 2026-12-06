@@ -11,7 +11,7 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
-import type { UserState } from '../types/langlen';
+import type { DailyGoalOption, UserState } from '../types/langlen';
 import { getAllLessonsForLanguage, getAllVocabForLanguage } from '../data/curriculum';
 import { LANGUAGES } from '../data/languages';
 import { formatFriendlyDate, getRecentDateKeys, getShortWeekday, toDateKey } from '../lib/date';
@@ -26,12 +26,14 @@ import { LanguageBadge } from '../components/LanguageBadge';
 interface ProgressViewProps {
   state: UserState;
   onClaimQuest: (questId: string) => void;
+  onChangeDailyGoal: (goal: DailyGoalOption) => void;
   onBuyStreakFreeze: () => void;
 }
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
   state,
   onClaimQuest,
+  onChangeDailyGoal,
   onBuyStreakFreeze,
 }) => {
   const todayKey = toDateKey();
@@ -130,9 +132,18 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             </p>
           </div>
 
-          <span className="fixed-goal-badge" aria-label={`Standard daily goal: ${state.dailyGoalXp} XP`}>
-            Standard · {state.dailyGoalXp} XP
-          </span>
+          <div className="goal-pills" role="group" aria-label="Daily XP target">
+            {([30, 50, 100] as const).map((goal) => (
+              <button
+                key={goal}
+                type="button"
+                className={`filter-chip ${state.dailyGoalXp === goal ? 'active' : ''}`}
+                onClick={() => onChangeDailyGoal(goal)}
+              >
+                {goal} XP
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="bar-chart-wrap">

@@ -68,21 +68,18 @@ describe('LangLen App UI', () => {
     expect(screen.getByText(/Spot on!/i)).toBeInTheDocument();
   });
 
-  it('keeps the Daily XP goal fixed at 50 XP with no user-editable goal controls', () => {
+  it('lets the user change Daily XP goal in Daily Record and Settings', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Skip for today/i }));
 
-    // Daily Record tab shows read-only 50 XP standard badge and no 30/100 XP buttons
     fireEvent.click(screen.getByRole('button', { name: /Daily Record/i }));
-    expect(screen.getByText('Standard · 50 XP')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /30 XP/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /100 XP/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^100 XP$/i }));
+    expect(screen.getByText(/Goal: 100 XP/i)).toBeInTheDocument();
 
-    // Settings modal shows read-only 50 XP / day badge and no goal switcher buttons
     fireEvent.click(screen.getByRole('button', { name: /Open settings/i }));
-    expect(screen.getByText('50 XP / day')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Casual/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Focused/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Casual · 30/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Close settings/i }));
+    expect(screen.getByText(/Goal: 30 XP/i)).toBeInTheDocument();
   });
 
   it('renders the simplified TopBar with language switcher, hearts shop, and settings', () => {

@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#465066" />
+  <rect width="64" height="64" rx="16" fill="#E2A72E" />
   <!-- Raccoon ears -->
   <path d="M13 25 C11 16 15.5 11 23.5 14.5 L26 20 Z" fill="#252C3D" />
   <path d="M51 25 C53 16 48.5 11 40.5 14.5 L38 20 Z" fill="#252C3D" />
-  <path d="M16 22.5 C15 17.5 17.5 15 22 17 Z" fill="#F3ECE3" />
-  <path d="M48 22.5 C49 17.5 46.5 15 42 17 Z" fill="#F3ECE3" />
+  <path d="M16 22.5 C15 17.5 17.5 15 22 17 Z" fill="#F9F6F0" />
+  <path d="M48 22.5 C49 17.5 46.5 15 42 17 Z" fill="#F9F6F0" />
   <!-- Head -->
-  <ellipse cx="32" cy="34.5" rx="20" ry="16.2" fill="#707B93" />
+  <ellipse cx="32" cy="34.5" rx="20" ry="16.2" fill="#5D667B" />
   <!-- Forehead stripe -->
-  <rect x="29.8" y="18.5" width="4.4" height="9.5" rx="2.2" fill="#323B4E" />
+  <rect x="29.8" y="18.5" width="4.4" height="9.5" rx="2.2" fill="#2E3648" />
   <!-- Bandit eye mask -->
   <ellipse cx="22.5" cy="33.5" rx="8.6" ry="6.4" transform="rotate(-10 22.5 33.5)" fill="#222938" />
   <ellipse cx="41.5" cy="33.5" rx="8.6" ry="6.4" transform="rotate(10 41.5 33.5)" fill="#222938" />
   <!-- Warm cream snout -->
-  <ellipse cx="32" cy="42.5" rx="11.5" ry="7" fill="#F7F3EC" />
+  <ellipse cx="32" cy="42.5" rx="11.5" ry="7" fill="#F9F6F0" />
   <!-- Eyes -->
   <circle cx="22.8" cy="33.2" r="4" fill="#FFFFFF" />
   <circle cx="41.2" cy="33.2" r="4" fill="#FFFFFF" />
@@ -23,6 +23,6 @@
   <circle cx="41.6" cy="32.2" r="0.9" fill="#FFFFFF" />
   <!-- Button nose -->
   <ellipse cx="32" cy="40.2" rx="3.4" ry="2.4" fill="#1E2432" />
-  <!-- Copper scarf accent -->
-  <rect x="21" y="51" width="22" height="5" rx="2.5" fill="#E07A38" />
+  <!-- Charcoal accent bar -->
+  <rect x="22" y="51.4" width="20" height="4.4" rx="2.2" fill="#252C3D" />
 </svg>

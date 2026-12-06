@@ -14,7 +14,6 @@ import { daysBetween, toDateKey } from './date';
 // If cloud accounts/sync are ever added, authenticate via HttpOnly Secure cookies and never store tokens in localStorage.
 const STORAGE_KEY = 'langlen.state.v1';
 export const MAX_HEARTS = 5;
-export const DAILY_GOAL_XP: DailyGoalOption = 50;
 export const HEART_REFILL_MS = 20 * 60 * 1000;
 export const STREAK_FREEZE_COST = 80;
 export const HEART_REFILL_COST = 40;
@@ -22,13 +21,14 @@ export const DAILY_KANA_XP = 15;
 export const DAILY_KANA_GEMS = 5;
 
 const VALID_LANGUAGES = new Set<LanguageCode>(['en', 'ja']);
+const VALID_GOALS = new Set<DailyGoalOption>([30, 50, 100]);
 const VALID_THEMES = new Set<ThemePreference>(['light', 'dark', 'system']);
 
 export function createDefaultState(now: number = Date.now()): UserState {
   return {
     version: 2,
     activeLanguage: 'ja',
-    dailyGoalXp: DAILY_GOAL_XP,
+    dailyGoalXp: 50,
     hearts: MAX_HEARTS,
     lastHeartRefillAt: now,
     gems: 60,
@@ -80,8 +80,9 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
     ? (obj.activeLanguage as LanguageCode)
     : base.activeLanguage;
 
-  // Standard daily XP goal is fixed at 50 XP and cannot be changed by users.
-  const dailyGoalXp: DailyGoalOption = DAILY_GOAL_XP;
+  const dailyGoalXp = VALID_GOALS.has(obj.dailyGoalXp as DailyGoalOption)
+    ? (obj.dailyGoalXp as DailyGoalOption)
+    : base.dailyGoalXp;
 
   const xpObj =
     obj.xpByLanguage && typeof obj.xpByLanguage === 'object'

@@ -229,7 +229,7 @@ export interface SessionEntry {
   stars: 1 | 2 | 3;
 }
 
-export type DailyGoalOption = 50;
+export type DailyGoalOption = 30 | 50 | 100;
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 export interface UserSettings {

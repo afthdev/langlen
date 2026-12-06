@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import type {
   AppTab,
+  DailyGoalOption,
   LanguageCode,
   LessonNode,
   StoryEpisode,
@@ -235,6 +236,10 @@ export function App() {
     });
   }, []);
 
+  const handleChangeDailyGoal = useCallback((goal: DailyGoalOption) => {
+    setState((prev) => ({ ...prev, dailyGoalXp: goal }));
+  }, []);
+
   const handleChangeTheme = useCallback((theme: ThemePreference) => {
     setState((prev) => ({
       ...prev,
@@ -365,6 +370,7 @@ export function App() {
           <ProgressView
             state={state}
             onClaimQuest={handleClaimQuest}
+            onChangeDailyGoal={handleChangeDailyGoal}
             onBuyStreakFreeze={handleBuyStreakFreeze}
           />
         )}
@@ -394,6 +400,7 @@ export function App() {
           onToggleSound={handleToggleSound}
           onToggleRomaji={handleToggleRomaji}
           onChangeTheme={handleChangeTheme}
+          onChangeDailyGoal={handleChangeDailyGoal}
           onResetProgress={handleResetProgress}
         />
       )}
