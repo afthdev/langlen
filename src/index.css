@@ -662,11 +662,11 @@ button {
 }
 
 .path-rail {
-  padding: 24px 0 8px;
+  padding: 6px 0 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 4px;
   position: relative;
 }
 
@@ -675,6 +675,38 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.path-row.has-start-pill {
+  margin-top: 22px;
+}
+
+.footprint-trail {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  line-height: 0;
+}
+
+.footprint-trail-svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.footprint-trail.state-done {
+  color: color-mix(in srgb, var(--amber) 76%, transparent);
+}
+
+.footprint-trail.state-active {
+  color: color-mix(in srgb, var(--unit-accent) 72%, transparent);
+}
+
+.footprint-trail.state-locked {
+  color: color-mix(in srgb, var(--text-soft) 38%, var(--border-strong));
 }
 
 .path-mascot-float {

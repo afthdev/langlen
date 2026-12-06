@@ -94,4 +94,29 @@ describe('LangLen App UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Open hearts and boosts/i }));
     expect(screen.getByText('Hearts & Boosts')).toBeInTheDocument();
   });
+
+  it('renders decorative footprint trails across each unit on the learning path', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Skip for today/i }));
+
+    const jaTrails = screen.getAllByTestId('footprint-trail');
+    const jaEntries = jaTrails.filter((el) => el.getAttribute('data-trail-variant') === 'entry');
+    const jaSteps = jaTrails.filter((el) => el.getAttribute('data-trail-variant') === 'step');
+    const jaExits = jaTrails.filter((el) => el.getAttribute('data-trail-variant') === 'exit');
+
+    // Japanese has 6 units and 13 lessons: 6 entry trails, 7 between-lesson trails, 5 exit trails
+    expect(jaEntries).toHaveLength(6);
+    expect(jaSteps).toHaveLength(7);
+    expect(jaExits).toHaveLength(5);
+    expect(jaEntries[0]).toHaveAttribute('data-trail-state', 'active');
+    expect(jaSteps[0]).toHaveAttribute('data-trail-state', 'active');
+    expect(jaExits[0]).toHaveAttribute('data-trail-state', 'locked');
+
+    // Switch to English (5 units, 9 lessons including a 1-lesson unit)
+    fireEvent.click(screen.getByRole('button', { name: /^English$/i }));
+    const enTrails = screen.getAllByTestId('footprint-trail');
+    expect(enTrails.filter((el) => el.getAttribute('data-trail-variant') === 'entry')).toHaveLength(5);
+    expect(enTrails.filter((el) => el.getAttribute('data-trail-variant') === 'step')).toHaveLength(4);
+    expect(enTrails.filter((el) => el.getAttribute('data-trail-variant') === 'exit')).toHaveLength(4);
+  });
 });

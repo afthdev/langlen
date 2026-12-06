@@ -30,6 +30,7 @@ import { LANGUAGES, STAGE_META } from '../data/languages';
 import { getStoriesForLanguage } from '../data/stories';
 import { getTodayRecord } from '../lib/storage';
 import { Mascot } from '../components/Mascot';
+import { FootprintTrail, type FootprintTrailState } from '../components/FootprintTrail';
 
 interface LearnViewProps {
   state: UserState;
@@ -218,7 +219,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
 
       {/* Winding Learning Path grouped with Zero -> Hero Stage Dividers */}
       <div className="units-stack">
-        {units.map((unit) => {
+        {units.map((unit, unitIndex) => {
           const completedInUnit = unit.lessons.filter(
             (l) => Boolean(state.completedLessons[l.id]),
           ).length;
@@ -226,6 +227,32 @@ export const LearnView: React.FC<LearnViewProps> = ({
           const showStageDivider = lastRenderedStage !== unit.stage;
           lastRenderedStage = unit.stage;
           const stageMeta = STAGE_META[unit.stage];
+
+          const unitNodes = unit.lessons.map((lesson) => {
+            const idx = globalNodeIdx;
+            globalNodeIdx += 1;
+            const completion = state.completedLessons[lesson.id];
+            const isCurrent = idx === unlockedUpToIdx && !completion;
+            const isUnlocked = idx <= unlockedUpToIdx + 1 || Boolean(completion);
+            const offset = PATH_OFFSETS[idx % PATH_OFFSETS.length];
+            return { lesson, idx, completion, isCurrent, isUnlocked, offset };
+          });
+
+          const firstNode = unitNodes[0];
+          const lastNode = unitNodes[unitNodes.length - 1];
+          const hasNextUnit = unitIndex < units.length - 1;
+
+          const entryTrailState: FootprintTrailState = firstNode?.completion
+            ? 'done'
+            : firstNode && (firstNode.isCurrent || firstNode.isUnlocked)
+              ? 'active'
+              : 'locked';
+
+          const exitTrailState: FootprintTrailState = lastNode?.completion
+            ? 'done'
+            : lastNode && lastNode.idx + 1 <= unlockedUpToIdx + 1
+              ? 'active'
+              : 'locked';
 
           return (
             <React.Fragment key={unit.id}>
@@ -264,74 +291,107 @@ export const LearnView: React.FC<LearnViewProps> = ({
                 )}
 
                 <div className="path-rail">
-                  {unit.lessons.map((lesson) => {
-                    const idx = globalNodeIdx;
-                    globalNodeIdx += 1;
-                    const completion = state.completedLessons[lesson.id];
-                    const isCurrent = idx === unlockedUpToIdx && !completion;
-                    const isUnlocked = idx <= unlockedUpToIdx + 1 || Boolean(completion);
-                    const offset = PATH_OFFSETS[idx % PATH_OFFSETS.length];
+                  {firstNode && (
+                    <FootprintTrail
+                      variant="entry"
+                      fromOffset={Math.round(firstNode.offset * 0.35)}
+                      toOffset={firstNode.offset}
+                      state={entryTrailState}
+                      startSide={unitIndex % 2 === 0 ? 1 : -1}
+                    />
+                  )}
+
+                  {unitNodes.map((node, nodeIdx) => {
+                    const { lesson, idx, completion, isCurrent, isUnlocked, offset } = node;
                     const Icon = ICON_MAP[lesson.icon] ?? Sparkles;
+                    const nextNode = unitNodes[nodeIdx + 1];
+                    const stepTrailState: FootprintTrailState =
+                      completion && nextNode?.completion
+                        ? 'done'
+                        : completion || nextNode?.isCurrent || nextNode?.isUnlocked
+                          ? 'active'
+                          : 'locked';
 
                     return (
-                      <div
-                        key={lesson.id}
-                        className="path-row"
-                        style={{ transform: `translateX(${offset}px)` }}
-                      >
-                        {isCurrent && (
-                          <div className="path-mascot-float" aria-hidden="true">
-                            <Mascot mood="idle" size={56} />
-                          </div>
-                        )}
+                      <React.Fragment key={lesson.id}>
+                        <div
+                          className={`path-row ${isCurrent ? 'has-start-pill' : ''}`}
+                          style={{ transform: `translateX(${offset}px)` }}
+                        >
+                          {isCurrent && (
+                            <div className="path-mascot-float" aria-hidden="true">
+                              <Mascot mood="idle" size={56} />
+                            </div>
+                          )}
 
-                        <div className="node-bundle">
-                          {isCurrent && <span className="start-pill">START</span>}
-                          <button
-                            type="button"
-                            className={`lesson-node ${
-                              completion ? 'done' : isCurrent ? 'current' : isUnlocked ? 'open' : 'locked'
-                            }`}
-                            disabled={!isUnlocked}
-                            onClick={() => onStartLesson(lesson)}
-                            aria-label={`${lesson.title} — ${
-                              completion
-                                ? `Completed with ${completion.stars} stars`
-                                : isUnlocked
-                                  ? 'Start lesson'
-                                  : 'Complete earlier lessons to unlock'
-                            }`}
-                          >
-                            {!isUnlocked ? (
-                              <Lock size={22} />
-                            ) : completion ? (
-                              <Check size={26} strokeWidth={3} />
-                            ) : (
-                              <Icon size={24} strokeWidth={2.3} />
-                            )}
-                          </button>
+                          <div className="node-bundle">
+                            {isCurrent && <span className="start-pill">START</span>}
+                            <button
+                              type="button"
+                              className={`lesson-node ${
+                                completion ? 'done' : isCurrent ? 'current' : isUnlocked ? 'open' : 'locked'
+                              }`}
+                              disabled={!isUnlocked}
+                              onClick={() => onStartLesson(lesson)}
+                              aria-label={`${lesson.title} — ${
+                                completion
+                                  ? `Completed with ${completion.stars} stars`
+                                  : isUnlocked
+                                    ? 'Start lesson'
+                                    : 'Complete earlier lessons to unlock'
+                              }`}
+                            >
+                              {!isUnlocked ? (
+                                <Lock size={22} />
+                              ) : completion ? (
+                                <Check size={26} strokeWidth={3} />
+                              ) : (
+                                <Icon size={24} strokeWidth={2.3} />
+                              )}
+                            </button>
 
-                          <div className="node-caption">
-                            <span className="node-title">{lesson.title}</span>
-                            {completion ? (
-                              <span className="node-stars" aria-label={`${completion.stars} of 3 stars`}>
-                                {[1, 2, 3].map((s) => (
-                                  <Star
-                                    key={s}
-                                    size={12}
-                                    className={s <= completion.stars ? 'star-filled' : 'star-empty'}
-                                    fill={s <= completion.stars ? 'currentColor' : 'none'}
-                                  />
-                                ))}
-                              </span>
-                            ) : (
-                              <span className="node-xp">+{lesson.xpReward} XP</span>
-                            )}
+                            <div className="node-caption">
+                              <span className="node-title">{lesson.title}</span>
+                              {completion ? (
+                                <span className="node-stars" aria-label={`${completion.stars} of 3 stars`}>
+                                  {[1, 2, 3].map((s) => (
+                                    <Star
+                                      key={s}
+                                      size={12}
+                                      className={s <= completion.stars ? 'star-filled' : 'star-empty'}
+                                      fill={s <= completion.stars ? 'currentColor' : 'none'}
+                                    />
+                                  ))}
+                                </span>
+                              ) : (
+                                <span className="node-xp">+{lesson.xpReward} XP</span>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
+
+                        {nextNode && (
+                          <FootprintTrail
+                            variant="step"
+                            fromOffset={offset}
+                            toOffset={nextNode.offset}
+                            state={stepTrailState}
+                            startSide={idx % 2 === 0 ? 1 : -1}
+                          />
+                        )}
+                      </React.Fragment>
                     );
                   })}
+
+                  {lastNode && hasNextUnit && (
+                    <FootprintTrail
+                      variant="exit"
+                      fromOffset={lastNode.offset}
+                      toOffset={Math.round(lastNode.offset * 0.4)}
+                      state={exitTrailState}
+                      startSide={lastNode.idx % 2 === 0 ? -1 : 1}
+                    />
+                  )}
                 </div>
               </section>
             </React.Fragment>
