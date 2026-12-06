@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DAILY_KANA_XP,
   claimDailyQuest,
   createDefaultState,
   getDailyQuests,
+  markDailyHiraganaResult,
   reconcileTimersAndStreak,
   recordCompletedSession,
   sanitizeState,
+  shouldShowDailyHiraganaPopup,
 } from '../lib/storage';
 import { toDateKey } from '../lib/date';
+import { KANA_CHART, getDailyHiraganaChallenge } from '../data/languages';
+import { getStoriesForLanguage } from '../data/stories';
 
-describe('LangLen storage, daily record & streak engine', () => {
+describe('LangLen storage, daily record, streak & daily Hiragana engine', () => {
   it('increments streak across consecutive days and tracks daily XP', () => {
     const day1 = new Date(2026, 5, 10, 10, 0).getTime();
     const day2 = new Date(2026, 5, 11, 10, 0).getTime();
@@ -17,13 +22,13 @@ describe('LangLen storage, daily record & streak engine', () => {
     let state = createDefaultState(day1);
     state = recordCompletedSession(state, {
       language: 'ja',
-      lessonId: 'ja-u1-l1',
-      lessonTitle: 'Hello & Goodbye',
+      lessonId: 'ja-u0-l1',
+      lessonTitle: 'The 5 Pure Vowels',
       mode: 'lesson',
       xpEarned: 30,
       accuracy: 100,
       bestCombo: 5,
-      vocabIds: ['ja-v-konnichiwa'],
+      vocabIds: ['ja-v-ai'],
       now: day1,
     });
 
@@ -34,13 +39,13 @@ describe('LangLen storage, daily record & streak engine', () => {
 
     state = recordCompletedSession(state, {
       language: 'en',
-      lessonId: 'en-u1-l1',
-      lessonTitle: 'Everyday Greetings',
+      lessonId: 'en-u0-l1',
+      lessonTitle: 'I Am & This Is',
       mode: 'lesson',
       xpEarned: 25,
       accuracy: 90,
       bestCombo: 4,
-      vocabIds: ['en-v-howisitgoing'],
+      vocabIds: ['en-v-iam'],
       now: day2,
     });
 
@@ -57,8 +62,8 @@ describe('LangLen storage, daily record & streak engine', () => {
     let state = createDefaultState(day1);
     state = recordCompletedSession(state, {
       language: 'ja',
-      lessonId: 'ja-u1-l1',
-      lessonTitle: 'Hello & Goodbye',
+      lessonId: 'ja-u0-l1',
+      lessonTitle: 'The 5 Pure Vowels',
       mode: 'lesson',
       xpEarned: 25,
       accuracy: 100,
@@ -73,6 +78,41 @@ describe('LangLen storage, daily record & streak engine', () => {
     expect(reconciled.streakFreezes).toBe(0);
   });
 
+  it('triggers daily Hiragana popup for Japanese only and converts correct answers to XP', () => {
+    const day1 = new Date(2026, 5, 10, 9, 0).getTime();
+    const day2 = new Date(2026, 5, 11, 9, 0).getTime();
+
+    const jaState = createDefaultState(day1);
+    expect(shouldShowDailyHiraganaPopup(jaState, day1)).toBe(true);
+
+    const enState = { ...jaState, activeLanguage: 'en' as const };
+    expect(shouldShowDailyHiraganaPopup(enState, day1)).toBe(false);
+
+    const solvedState = markDailyHiraganaResult(jaState, {
+      solved: true,
+      kana: 'あ',
+      romaji: 'a',
+      now: day1,
+    });
+    expect(solvedState.totalXp).toBe(DAILY_KANA_XP);
+    expect(solvedState.currentStreak).toBe(1);
+    expect(solvedState.dailyKanaSolvedCount).toBe(1);
+    expect(shouldShowDailyHiraganaPopup(solvedState, day1)).toBe(false);
+    // Shows again on the next day!
+    expect(shouldShowDailyHiraganaPopup(solvedState, day2)).toBe(true);
+  });
+
+  it('ships complete 46 Hiragana & Katakana pairs and 6 campaign stories per language', () => {
+    expect(KANA_CHART.length).toBe(46);
+    expect(KANA_CHART.every((k) => k.hiragana && k.katakana && k.romaji)).toBe(true);
+    const challenge = getDailyHiraganaChallenge('2026-12-07');
+    expect(challenge.options.length).toBe(4);
+    expect(challenge.options.some((o) => o.romaji === challenge.target.romaji)).toBe(true);
+
+    expect(getStoriesForLanguage('ja').length).toBe(6);
+    expect(getStoriesForLanguage('en').length).toBe(6);
+  });
+
   it('completes and claims daily quests cleanly', () => {
     const now = new Date(2026, 5, 10, 12, 0).getTime();
     let state = createDefaultState(now);
@@ -80,8 +120,8 @@ describe('LangLen storage, daily record & streak engine', () => {
 
     state = recordCompletedSession(state, {
       language: 'ja',
-      lessonId: 'ja-u1-l1',
-      lessonTitle: 'Hello & Goodbye',
+      lessonId: 'ja-u0-l1',
+      lessonTitle: 'The 5 Pure Vowels',
       mode: 'lesson',
       xpEarned: 35,
       accuracy: 100,
@@ -103,7 +143,7 @@ describe('LangLen storage, daily record & streak engine', () => {
 
   it('sanitizes tampered localStorage values safely', () => {
     const sanitized = sanitizeState({
-      activeLanguage: 'fr', // unsupported -> defaults to ja
+      activeLanguage: 'fr',
       dailyGoalXp: 9999,
       hearts: -50,
       gems: 999999999,

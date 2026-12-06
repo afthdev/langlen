@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, Compass, Zap } from 'lucide-react';
+import { BarChart3, BookOpen, Compass, Zap } from 'lucide-react';
 import type { AppTab } from '../types/langlen';
 
 interface BottomNavProps {
@@ -8,8 +8,13 @@ interface BottomNavProps {
   unclaimedQuestsCount: number;
 }
 
-const ITEMS: Array<{ id: AppTab; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }> }> = [
+const ITEMS: Array<{
+  id: AppTab;
+  label: string;
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+}> = [
   { id: 'learn', label: 'Learn', icon: Compass },
+  { id: 'stories', label: 'Stories', icon: BookOpen },
   { id: 'practice', label: 'Practice', icon: Zap },
   { id: 'progress', label: 'Daily Record', icon: BarChart3 },
 ];
@@ -21,7 +26,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 }) => {
   return (
     <nav className="bottom-nav" aria-label="Primary navigation">
-      <div className="bottom-nav-inner">
+      <div className="bottom-nav-inner bottom-nav-4">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -36,7 +41,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               <span className="nav-icon-wrap">
                 <Icon size={20} strokeWidth={active ? 2.5 : 2} />
                 {item.id === 'progress' && unclaimedQuestsCount > 0 && (
-                  <span className="nav-badge" aria-label={`${unclaimedQuestsCount} quests ready to claim`}>
+                  <span
+                    className="nav-badge"
+                    aria-label={`${unclaimedQuestsCount} quests ready to claim`}
+                  >
                     {unclaimedQuestsCount}
                   </span>
                 )}

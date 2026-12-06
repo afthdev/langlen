@@ -14,9 +14,11 @@ import { daysBetween, toDateKey } from './date';
 // If cloud accounts/sync are ever added, authenticate via HttpOnly Secure cookies and never store tokens in localStorage.
 const STORAGE_KEY = 'langlen.state.v1';
 export const MAX_HEARTS = 5;
-export const HEART_REFILL_MS = 20 * 60 * 1000; // 1 heart every 20 mins
+export const HEART_REFILL_MS = 20 * 60 * 1000;
 export const STREAK_FREEZE_COST = 80;
 export const HEART_REFILL_COST = 40;
+export const DAILY_KANA_XP = 15;
+export const DAILY_KANA_GEMS = 5;
 
 const VALID_LANGUAGES = new Set<LanguageCode>(['en', 'ja']);
 const VALID_GOALS = new Set<DailyGoalOption>([30, 50, 100]);
@@ -24,7 +26,7 @@ const VALID_THEMES = new Set<ThemePreference>(['light', 'dark', 'system']);
 
 export function createDefaultState(now: number = Date.now()): UserState {
   return {
-    version: 1,
+    version: 2,
     activeLanguage: 'ja',
     dailyGoalXp: 50,
     hearts: MAX_HEARTS,
@@ -37,10 +39,13 @@ export function createDefaultState(now: number = Date.now()): UserState {
     totalXp: 0,
     xpByLanguage: { ja: 0, en: 0 },
     completedLessons: {},
+    completedStories: {},
     masteredWords: { ja: [], en: [] },
     dailyRecords: {},
     recentSessions: [],
     claimedQuests: {},
+    dailyKanaHandledDate: null,
+    dailyKanaSolvedCount: 0,
     settings: {
       soundEnabled: true,
       showRomaji: true,
@@ -54,7 +59,7 @@ function clampInt(value: unknown, min: number, max: number, fallback: number): n
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
-function sanitizeStringArray(value: unknown, maxItems = 250): string[] {
+function sanitizeStringArray(value: unknown, maxItems = 300): string[] {
   if (!Array.isArray(value)) return [];
   const unique = new Set<string>();
   for (const item of value) {
@@ -99,6 +104,18 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
     }
   }
 
+  const completedStories: Record<string, { completions: number; lastCompletedAt: number }> = {};
+  if (obj.completedStories && typeof obj.completedStories === 'object') {
+    for (const [k, v] of Object.entries(obj.completedStories as Record<string, unknown>)) {
+      if (k.length > 64 || !v || typeof v !== 'object') continue;
+      const entry = v as Record<string, unknown>;
+      completedStories[k] = {
+        completions: clampInt(entry.completions, 1, 9999, 1),
+        lastCompletedAt: clampInt(entry.lastCompletedAt, 0, now + 86_400_000, now),
+      };
+    }
+  }
+
   const masteredRaw =
     obj.masteredWords && typeof obj.masteredWords === 'object'
       ? (obj.masteredWords as Record<string, unknown>)
@@ -137,7 +154,13 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
         continue;
       }
       const mode =
-        s.mode === 'lesson' || s.mode === 'blitz' || s.mode === 'hearts' ? s.mode : 'lesson';
+        s.mode === 'lesson' ||
+        s.mode === 'blitz' ||
+        s.mode === 'hearts' ||
+        s.mode === 'story' ||
+        s.mode === 'kana-daily'
+          ? s.mode
+          : 'lesson';
       recentSessions.push({
         id: s.id.slice(0, 64),
         dateKey: s.dateKey.slice(0, 10),
@@ -169,7 +192,7 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
       : {};
 
   return {
-    version: 1,
+    version: 2,
     activeLanguage,
     dailyGoalXp,
     hearts: clampInt(obj.hearts, 0, MAX_HEARTS, MAX_HEARTS),
@@ -188,6 +211,7 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
       en: clampInt(xpObj.en, 0, 10_000_000, 0),
     },
     completedLessons,
+    completedStories,
     masteredWords: {
       ja: sanitizeStringArray(masteredRaw.ja),
       en: sanitizeStringArray(masteredRaw.en),
@@ -195,6 +219,12 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
     dailyRecords,
     recentSessions,
     claimedQuests,
+    dailyKanaHandledDate:
+      typeof obj.dailyKanaHandledDate === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(obj.dailyKanaHandledDate)
+        ? obj.dailyKanaHandledDate
+        : null,
+    dailyKanaSolvedCount: clampInt(obj.dailyKanaSolvedCount, 0, 10_000, 0),
     settings: {
       soundEnabled:
         typeof rawSettings.soundEnabled === 'boolean' ? rawSettings.soundEnabled : true,
@@ -209,7 +239,6 @@ export function sanitizeState(raw: unknown, now: number = Date.now()): UserState
 export function reconcileTimersAndStreak(state: UserState, now: number = Date.now()): UserState {
   let next = state;
 
-  // 1. Regenerate hearts over time
   if (next.hearts < MAX_HEARTS) {
     const elapsed = Math.max(0, now - next.lastHeartRefillAt);
     const recovered = Math.floor(elapsed / HEART_REFILL_MS);
@@ -224,12 +253,10 @@ export function reconcileTimersAndStreak(state: UserState, now: number = Date.no
     }
   }
 
-  // 2. Check streak continuity (protect with a Streak Freeze if exactly 1 day was missed)
   if (next.lastActiveDate && next.currentStreak > 0) {
     const todayKey = toDateKey(new Date(now));
     const gap = daysBetween(next.lastActiveDate, todayKey);
     if (gap === 2 && next.streakFreezes > 0) {
-      // Auto-apply 1 streak freeze to save the user's streak!
       const yesterday = new Date(now - 86_400_000);
       next = {
         ...next,
@@ -279,7 +306,7 @@ export interface RecordSessionInput {
   language: LanguageCode;
   lessonId: string;
   lessonTitle: string;
-  mode: 'lesson' | 'blitz' | 'hearts';
+  mode: 'lesson' | 'blitz' | 'hearts' | 'story' | 'kana-daily';
   xpEarned: number;
   accuracy: number;
   bestCombo: number;
@@ -296,7 +323,6 @@ export function recordCompletedSession(state: UserState, input: RecordSessionInp
   const stars: 1 | 2 | 3 = input.accuracy >= 95 ? 3 : input.accuracy >= 75 ? 2 : 1;
   const isPerfect = input.accuracy === 100;
 
-  // Streak progression
   let currentStreak = reconciled.currentStreak;
   if (reconciled.lastActiveDate === todayKey) {
     currentStreak = Math.max(1, reconciled.currentStreak);
@@ -310,7 +336,6 @@ export function recordCompletedSession(state: UserState, input: RecordSessionInp
   }
   const bestStreak = Math.max(reconciled.bestStreak, currentStreak);
 
-  // Daily record update
   const prevDaily: DailyRecord = reconciled.dailyRecords[todayKey] ?? {
     dateKey: todayKey,
     xp: 0,
@@ -321,17 +346,17 @@ export function recordCompletedSession(state: UserState, input: RecordSessionInp
     languages: [],
   };
 
+  const countAsRound = input.mode !== 'kana-daily';
   const nextDaily: DailyRecord = {
     dateKey: todayKey,
     xp: prevDaily.xp + input.xpEarned,
-    lessonsCompleted: prevDaily.lessonsCompleted + 1,
-    perfectLessons: prevDaily.perfectLessons + (isPerfect ? 1 : 0),
+    lessonsCompleted: prevDaily.lessonsCompleted + (countAsRound ? 1 : 0),
+    perfectLessons: prevDaily.perfectLessons + (countAsRound && isPerfect ? 1 : 0),
     bestCombo: Math.max(prevDaily.bestCombo, input.bestCombo),
     minutesLearned: prevDaily.minutesLearned + Math.max(1, input.minutesSpent ?? 2),
     languages: Array.from(new Set([...prevDaily.languages, input.language])),
   };
 
-  // Lesson completion map (only for path lessons)
   const completedLessons = { ...reconciled.completedLessons };
   if (input.mode === 'lesson') {
     const prev = completedLessons[input.lessonId];
@@ -343,18 +368,25 @@ export function recordCompletedSession(state: UserState, input: RecordSessionInp
     };
   }
 
-  // Mastered vocab words
+  const completedStories = { ...reconciled.completedStories };
+  if (input.mode === 'story') {
+    const prev = completedStories[input.lessonId];
+    completedStories[input.lessonId] = {
+      completions: prev ? prev.completions + 1 : 1,
+      lastCompletedAt: now,
+    };
+  }
+
   const existingVocab = new Set(reconciled.masteredWords[input.language]);
   for (const id of input.vocabIds) {
     existingVocab.add(id);
   }
 
-  // Reward gems (bonus gems for perfect accuracy or daily goal completion)
   const crossedDailyGoal =
     prevDaily.xp < reconciled.dailyGoalXp && nextDaily.xp >= reconciled.dailyGoalXp;
-  const gemsEarned = 8 + (isPerfect ? 7 : 0) + (crossedDailyGoal ? 15 : 0);
+  const baseGems = input.mode === 'kana-daily' ? DAILY_KANA_GEMS : input.mode === 'story' ? 12 : 8;
+  const gemsEarned = baseGems + (countAsRound && isPerfect ? 7 : 0) + (crossedDailyGoal ? 15 : 0);
 
-  // Hearts bonus if mode === 'hearts'
   const heartsAfter =
     input.mode === 'hearts' ? Math.min(MAX_HEARTS, reconciled.hearts + 2) : reconciled.hearts;
 
@@ -386,6 +418,7 @@ export function recordCompletedSession(state: UserState, input: RecordSessionInp
       [input.language]: reconciled.xpByLanguage[input.language] + input.xpEarned,
     },
     completedLessons,
+    completedStories,
     masteredWords: {
       ...reconciled.masteredWords,
       [input.language]: Array.from(existingVocab),
@@ -395,6 +428,46 @@ export function recordCompletedSession(state: UserState, input: RecordSessionInp
       [todayKey]: nextDaily,
     },
     recentSessions: [sessionEntry, ...reconciled.recentSessions].slice(0, 25),
+  };
+}
+
+export function shouldShowDailyHiraganaPopup(state: UserState, now: number = Date.now()): boolean {
+  if (state.activeLanguage !== 'ja') return false;
+  const todayKey = toDateKey(new Date(now));
+  return state.dailyKanaHandledDate !== todayKey;
+}
+
+export function markDailyHiraganaResult(
+  state: UserState,
+  result: { solved: boolean; kana: string; romaji: string; now?: number },
+): UserState {
+  const now = result.now ?? Date.now();
+  const todayKey = toDateKey(new Date(now));
+
+  if (!result.solved) {
+    return {
+      ...state,
+      dailyKanaHandledDate: todayKey,
+    };
+  }
+
+  const withXp = recordCompletedSession(state, {
+    language: 'ja',
+    lessonId: `daily-kana-${todayKey}`,
+    lessonTitle: `Daily Hiragana · ${result.kana} (${result.romaji})`,
+    mode: 'kana-daily',
+    xpEarned: DAILY_KANA_XP,
+    accuracy: 100,
+    bestCombo: 1,
+    vocabIds: [],
+    minutesSpent: 1,
+    now,
+  });
+
+  return {
+    ...withXp,
+    dailyKanaHandledDate: todayKey,
+    dailyKanaSolvedCount: state.dailyKanaSolvedCount + 1,
   };
 }
 
@@ -442,7 +515,7 @@ export function getDailyQuests(state: UserState, now: number = Date.now()): Dail
     {
       id: 'q-lessons',
       title: 'Finish 2 practice rounds',
-      description: 'Complete any lessons or Word Blitz rounds',
+      description: 'Complete lessons, stories, or Word Blitz',
       target: 2,
       current: Math.min(2, today.lessonsCompleted),
       rewardGems: 25,
@@ -498,13 +571,13 @@ export function getLevelInfo(totalXp: number): {
   const level = Math.floor(totalXp / XP_PER_LEVEL) + 1;
   const currentLevelXp = totalXp % XP_PER_LEVEL;
   const titles = [
-    'Curious Sprout',
+    'Zero Starter',
+    'Sound Seeker',
     'Phrase Explorer',
-    'Rhythm Seeker',
-    'Word Weaver',
-    'Street Converser',
-    'Fluent Voyager',
-    'Polyglot Star',
+    'City Navigator',
+    'Smooth Converser',
+    'Story Builder',
+    'Language Hero',
   ];
   const title = titles[Math.min(titles.length - 1, level - 1)];
   return {

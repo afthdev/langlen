@@ -2,24 +2,26 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, Heart, Search, Sparkles, Volume2, Zap } from 'lucide-react';
 import type { UserState } from '../types/langlen';
 import { getAllVocabForLanguage } from '../data/curriculum';
-import { KANA_BASICS, LANGUAGES } from '../data/languages';
+import { LANGUAGES } from '../data/languages';
 import { MAX_HEARTS } from '../lib/storage';
-import { playTapSound, speakPhrase } from '../lib/audio';
+import { speakPhrase } from '../lib/audio';
+import { KanaStudio } from '../components/KanaStudio';
 
 interface PracticeViewProps {
   state: UserState;
   onStartBlitz: () => void;
   onStartHeartRescue: () => void;
+  onOpenDailyKana?: () => void;
 }
 
 export const PracticeView: React.FC<PracticeViewProps> = ({
   state,
   onStartBlitz,
   onStartHeartRescue,
+  onOpenDailyKana,
 }) => {
   const [query, setQuery] = useState('');
   const [onlyMastered, setOnlyMastered] = useState(false);
-  const [activeKana, setActiveKana] = useState<string | null>(null);
 
   const lang = state.activeLanguage;
   const langMeta = LANGUAGES[lang];
@@ -44,7 +46,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     <div className="practice-view">
       <header className="section-intro">
         <h1>Practice Arena</h1>
-        <p>Play quick mini-rounds and tap any word to hear natural {langMeta.name} pronunciation.</p>
+        <p>
+          Play quick mini-rounds, explore alphabets, and tap any word to hear natural{' '}
+          {langMeta.name} pronunciation.
+        </p>
       </header>
 
       {/* Arcade Cards */}
@@ -57,7 +62,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <h2>Word Blitz</h2>
             <p>
               5 rapid-fire mixed questions from your {langMeta.name} deck. Great for building daily
-              XP & combos!
+              XP &amp; combos!
             </p>
           </div>
           <button type="button" className="btn-tactile btn-primary" onClick={onStartBlitz}>
@@ -83,58 +88,31 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </article>
       </div>
 
-      {/* Hiragana Interactive Soundboard (Japanese only) */}
+      {/* Hiragana & Katakana Alphabet Studio (Japanese) */}
       {lang === 'ja' && (
-        <section className="card-surface kana-section" aria-label="Hiragana quick soundboard">
-          <div className="card-header-row">
-            <div>
-              <h2 className="card-title">Hiragana Soundboard</h2>
-              <p className="card-subtitle">Tap any character to hear its crisp Japanese sound</p>
-            </div>
-            <span className="pill-soft">
-              <Sparkles size={13} /> 46 Basic Kana
-            </span>
-          </div>
-
-          <div className="kana-grid">
-            {KANA_BASICS.map((entry) => {
-              const active = activeKana === entry.kana;
-              return (
-                <button
-                  key={entry.kana}
-                  type="button"
-                  className={`kana-tile ${active ? 'active' : ''}`}
-                  onClick={() => {
-                    playTapSound(state.settings.soundEnabled);
-                    setActiveKana(entry.kana);
-                    speakPhrase(entry.kana, 'ja', { enabled: true });
-                  }}
-                  title={`${entry.kana} (${entry.romaji}) — ${entry.hint}`}
-                >
-                  <span className="kana-char">{entry.kana}</span>
-                  <span className="kana-romaji">{entry.romaji}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {activeKana && (
-            <div className="kana-hint-bar" role="status">
-              {(() => {
-                const found = KANA_BASICS.find((k) => k.kana === activeKana);
-                if (!found) return null;
-                return (
-                  <>
-                    <strong>
-                      {found.kana} · {found.romaji}
-                    </strong>
-                    <span>Sound cue: {found.hint}</span>
-                  </>
-                );
-              })()}
+        <>
+          <KanaStudio soundEnabled={state.settings.soundEnabled} />
+          {onOpenDailyKana && (
+            <div className="daily-kana-revisit-bar">
+              <div>
+                <strong>
+                  <Sparkles size={15} /> Daily Hiragana Spark
+                </strong>
+                <span>
+                  Solved {state.dailyKanaSolvedCount} daily{' '}
+                  {state.dailyKanaSolvedCount === 1 ? 'challenge' : 'challenges'} so far
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn-tactile btn-ghost btn-sm"
+                onClick={onOpenDailyKana}
+              >
+                Open Today&apos;s Kana
+              </button>
             </div>
           )}
-        </section>
+        </>
       )}
 
       {/* Interactive Phrasebook */}

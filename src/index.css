@@ -2415,3 +2415,722 @@ button {
     right: calc(100% + 6px);
   }
 }
+
+/* ==========================================================================
+   Zero-to-Hero Roadmap, Stage Dividers & 4-Tab Nav
+   ========================================================================== */
+.bottom-nav-4 {
+  max-width: 600px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.roadmap-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.roadmap-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  position: relative;
+}
+
+.roadmap-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.roadmap-step.now {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: var(--emerald-dark);
+}
+
+.roadmap-step.past {
+  background: var(--amber-soft);
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  color: var(--amber-dark);
+}
+
+.roadmap-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.roadmap-step.now .roadmap-dot {
+  background: var(--emerald);
+  color: #ffffff;
+}
+
+.roadmap-step.past .roadmap-dot {
+  background: var(--amber);
+  color: #ffffff;
+}
+
+.roadmap-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shortcut-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.shortcut-pill:hover {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+}
+
+.story-shortcut {
+  border-color: color-mix(in srgb, var(--violet) 32%, var(--border));
+  color: var(--violet-dark);
+  background: var(--violet-soft);
+}
+
+.stage-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 4px 0;
+}
+
+.stage-divider-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.stage-divider-sub {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Hiragana & Katakana Alphabet Studio
+   ========================================================================== */
+.kana-mode-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kana-spotlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.kana-spotlight-glyphs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.spotlight-char-pair {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+}
+
+.spotlight-main {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--emerald-dark);
+}
+
+.spotlight-twin {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.spotlight-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spotlight-romaji-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spotlight-romaji-row strong {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.spotlight-row-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.spotlight-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.spotlight-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.77rem;
+  color: var(--text-soft);
+}
+
+.kana-grid-both {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+}
+
+.kana-dual-chars {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.kana-dual-sep {
+  opacity: 0.4;
+  font-size: 0.8rem;
+}
+
+.daily-kana-revisit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.daily-kana-revisit-bar strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+
+.daily-kana-revisit-bar span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Daily Hiragana Popup Quiz
+   ========================================================================== */
+.daily-kana-card {
+  max-width: 420px;
+}
+
+.daily-kana-body {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.daily-kana-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.daily-kana-copy h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.daily-kana-copy p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.daily-kana-glyph-box {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 28px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.daily-kana-glyph {
+  font-size: 4.1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.daily-kana-audio {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.daily-kana-options {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.kana-quiz-btn {
+  padding: 13px 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 3px 0 var(--border);
+  font-size: 1.05rem;
+  font-weight: 800;
+  transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.kana-quiz-btn:hover:not(:disabled) {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+}
+
+.kana-quiz-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.kana-quiz-btn.correct {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+}
+
+.kana-quiz-btn.wrong {
+  border-color: var(--rose);
+  background: var(--rose-soft);
+  color: var(--rose-dark);
+}
+
+.daily-kana-skip {
+  margin-top: -4px;
+}
+
+.daily-kana-feedback {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-kana-feedback.ok {
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+}
+
+.daily-kana-feedback.miss {
+  background: var(--rose-soft);
+  border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.daily-kana-fb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.94rem;
+}
+
+.daily-kana-feedback.ok .daily-kana-fb-head {
+  color: var(--emerald-dark);
+}
+
+.daily-kana-feedback.miss .daily-kana-fb-head {
+  color: var(--rose-dark);
+}
+
+.daily-kana-fb-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.daily-kana-fb-tip {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Campaign Stories Map & Interactive Story Player
+   ========================================================================== */
+.stories-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.campaign-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.campaign-hero-copy h1 {
+  margin: 10px 0 4px;
+  font-size: 1.42rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.campaign-hero-copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.campaign-progress-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campaign-progress-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.campaign-progress-top strong {
+  color: var(--emerald-dark);
+}
+
+.stories-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.story-card {
+  --story-accent: var(--emerald);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--story-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.story-card.accent-sky { --story-accent: var(--sky); }
+.story-card.accent-amber { --story-accent: var(--amber); }
+.story-card.accent-violet { --story-accent: var(--violet); }
+.story-card.accent-rose { --story-accent: var(--rose); }
+
+.story-chapter-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.88rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.story-card.completed .story-chapter-badge {
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+}
+
+.story-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.story-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stage-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  font-weight: 800;
+  color: var(--text);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.story-setting,
+.story-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.story-card-title {
+  margin: 0 0 3px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.story-card-summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.story-card-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.story-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--emerald-dark);
+}
+
+/* Interactive Story Player */
+.story-stage {
+  max-width: 660px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 16px 32px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.story-header-card {
+  text-align: center;
+  padding: 8px 0 6px;
+}
+
+.story-header-card h1 {
+  margin: 4px 0 0;
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.story-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.story-narrator-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.narrator-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--emerald-dark);
+  margin-bottom: 4px;
+}
+
+.story-narrator-card p {
+  margin: 0;
+}
+
+.story-line-row {
+  display: flex;
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.story-line-row.left {
+  justify-content: flex-start;
+}
+
+.story-line-row.right {
+  justify-content: flex-end;
+}
+
+.story-bubble {
+  max-width: 86%;
+  padding: 14px 16px;
+  border-radius: 6px 20px 20px 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.story-bubble.reply {
+  border-radius: 20px 6px 20px 20px;
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+}
+
+.story-bubble-text {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.story-bubble-reading {
+  margin: 2px 0 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.story-bubble-trans {
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.story-choice-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.story-choice-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--emerald-dark);
+}
+
+.story-try-again {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--rose-dark);
+}
+
+.story-tip-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--emerald-soft);
+  color: var(--emerald-dark);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .roadmap-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .story-card {
+    flex-wrap: wrap;
+  }
+
+  .story-card-action {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}

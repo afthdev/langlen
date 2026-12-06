@@ -2,6 +2,8 @@ export type LanguageCode = 'en' | 'ja';
 
 export type UnitAccent = 'emerald' | 'sky' | 'amber' | 'violet' | 'rose';
 
+export type MasteryStage = 'zero' | 'explorer' | 'converser' | 'hero';
+
 export type LessonIconName =
   | 'hand'
   | 'sparkles'
@@ -23,7 +25,7 @@ export interface VocabItem {
   id: string;
   term: string;
   reading?: string; // Romaji for Japanese, phonetic cue for English
-  kana?: string; // Pure kana breakdown if kanji is used
+  kana?: string;
   meaning: string;
   example: string;
   exampleReading?: string;
@@ -34,7 +36,7 @@ export interface VocabItem {
 export interface ChoiceOption {
   id: string;
   label: string;
-  sublabel?: string; // Romaji or phonetic helper
+  sublabel?: string;
   badge?: string;
 }
 
@@ -59,11 +61,8 @@ export interface TileExercise {
   promptReading?: string;
   speakText?: string;
   speakLang?: LanguageCode;
-  /** Correct sequence of tile labels */
   answerTokens: string[];
-  /** Extra distractor tokens */
   distractorTokens: string[];
-  /** Optional readings mapped by token text (for Japanese romaji hints) */
   tokenReadings?: Record<string, string>;
   tip: string;
 }
@@ -136,12 +135,58 @@ export interface LessonNode {
 export interface Unit {
   id: string;
   language: LanguageCode;
+  stage: MasteryStage;
   order: number;
   title: string;
   subtitle: string;
   accent: UnitAccent;
   guideTip: string;
   lessons: LessonNode[];
+}
+
+/* Campaign Story Types */
+export interface StoryLineBeat {
+  id: string;
+  kind: 'narrator' | 'line';
+  speaker?: string;
+  side?: 'left' | 'right';
+  text: string;
+  reading?: string;
+  translation: string;
+  speakText?: string;
+}
+
+export interface StoryChoiceBeat {
+  id: string;
+  kind: 'choice';
+  prompt: string;
+  options: Array<{
+    id: string;
+    label: string;
+    sublabel?: string;
+  }>;
+  correctOptionId: string;
+  tip: string;
+  replySpeaker: string;
+  replyText: string;
+  replyReading?: string;
+  replyTranslation: string;
+}
+
+export type StoryBeat = StoryLineBeat | StoryChoiceBeat;
+
+export interface StoryEpisode {
+  id: string;
+  language: LanguageCode;
+  chapter: number;
+  stage: MasteryStage;
+  title: string;
+  setting: string;
+  summary: string;
+  durationMin: number;
+  xpReward: number;
+  accent: UnitAccent;
+  beats: StoryBeat[];
 }
 
 export interface LanguageMeta {
@@ -177,7 +222,7 @@ export interface SessionEntry {
   language: LanguageCode;
   lessonId: string;
   lessonTitle: string;
-  mode: 'lesson' | 'blitz' | 'hearts';
+  mode: 'lesson' | 'blitz' | 'hearts' | 'story' | 'kana-daily';
   xpEarned: number;
   accuracy: number;
   bestCombo: number;
@@ -207,10 +252,13 @@ export interface UserState {
   totalXp: number;
   xpByLanguage: Record<LanguageCode, number>;
   completedLessons: Record<string, LessonCompletion>;
+  completedStories: Record<string, { completions: number; lastCompletedAt: number }>;
   masteredWords: Record<LanguageCode, string[]>;
   dailyRecords: Record<string, DailyRecord>;
   recentSessions: SessionEntry[];
   claimedQuests: Record<string, string[]>;
+  dailyKanaHandledDate: string | null;
+  dailyKanaSolvedCount: number;
   settings: UserSettings;
 }
 
@@ -225,4 +273,4 @@ export interface DailyQuest {
   claimed: boolean;
 }
 
-export type AppTab = 'learn' | 'practice' | 'progress';
+export type AppTab = 'learn' | 'stories' | 'practice' | 'progress';

@@ -5,6 +5,7 @@ import type {
   DailyGoalOption,
   LanguageCode,
   LessonNode,
+  StoryEpisode,
   ThemePreference,
   UserState,
 } from './types/langlen';
@@ -16,18 +17,23 @@ import {
   clearUserState,
   getDailyQuests,
   loadUserState,
+  markDailyHiraganaResult,
   recordCompletedSession,
   saveUserState,
+  shouldShowDailyHiraganaPopup,
 } from './lib/storage';
 import { buildPracticeLesson } from './lib/blitzGenerator';
 import { playCelebrateSound, playTapSound } from './lib/audio';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import { HeartsShopModal, SettingsModal } from './components/Modals';
+import { DailyHiraganaModal } from './components/DailyHiraganaModal';
 import { LearnView } from './views/LearnView';
+import { StoriesView } from './views/StoriesView';
 import { PracticeView } from './views/PracticeView';
 import { ProgressView } from './views/ProgressView';
 import { LessonPlayer } from './views/LessonPlayer';
+import { StoryPlayer } from './views/StoryPlayer';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -43,8 +49,12 @@ export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
   const [activeTab, setActiveTab] = useState<AppTab>('learn');
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
+  const [activeStory, setActiveStory] = useState<StoryEpisode | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showHeartsShop, setShowHeartsShop] = useState(false);
+  const [showDailyKana, setShowDailyKana] = useState<boolean>(() =>
+    shouldShowDailyHiraganaPopup(loadUserState()),
+  );
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissInstall, setDismissInstall] = useState(false);
 
@@ -80,7 +90,15 @@ export function App() {
   const handleSelectLanguage = useCallback(
     (lang: LanguageCode) => {
       playTapSound(state.settings.soundEnabled);
-      setState((prev) => ({ ...prev, activeLanguage: lang }));
+      setState((prev) => {
+        const next = { ...prev, activeLanguage: lang };
+        if (lang === 'ja' && shouldShowDailyHiraganaPopup(next)) {
+          setShowDailyKana(true);
+        } else if (lang !== 'ja') {
+          setShowDailyKana(false);
+        }
+        return next;
+      });
     },
     [state.settings.soundEnabled],
   );
@@ -89,6 +107,14 @@ export function App() {
     (lesson: LessonNode) => {
       playTapSound(state.settings.soundEnabled);
       setActiveSession({ lesson, mode: 'lesson' });
+    },
+    [state.settings.soundEnabled],
+  );
+
+  const handleStartStory = useCallback(
+    (episode: StoryEpisode) => {
+      playTapSound(state.settings.soundEnabled);
+      setActiveStory(episode);
     },
     [state.settings.soundEnabled],
   );
@@ -166,6 +192,40 @@ export function App() {
     [activeSession],
   );
 
+  const handleCompleteStory = useCallback(
+    (result: { xpEarned: number; accuracy: number }) => {
+      if (!activeStory) return;
+      setState((prev) =>
+        recordCompletedSession(prev, {
+          language: activeStory.language,
+          lessonId: activeStory.id,
+          lessonTitle: `Story Ch.${activeStory.chapter}: ${activeStory.title}`,
+          mode: 'story',
+          xpEarned: result.xpEarned,
+          accuracy: result.accuracy,
+          bestCombo: 3,
+          vocabIds: [],
+          minutesSpent: activeStory.durationMin,
+        }),
+      );
+    },
+    [activeStory],
+  );
+
+  const handleDailyKanaResult = useCallback(
+    (result: { solved: boolean; kana: string; romaji: string }) => {
+      setState((prev) => markDailyHiraganaResult(prev, result));
+    },
+    [],
+  );
+
+  const handleSkipDailyKana = useCallback(() => {
+    setState((prev) =>
+      markDailyHiraganaResult(prev, { solved: false, kana: '', romaji: '' }),
+    );
+    setShowDailyKana(false);
+  }, []);
+
   const handleClaimQuest = useCallback((questId: string) => {
     setState((prev) => {
       const updated = claimDailyQuest(prev, questId);
@@ -202,9 +262,12 @@ export function App() {
   }, []);
 
   const handleResetProgress = useCallback(() => {
-    setState(clearUserState());
+    const fresh = clearUserState();
+    setState(fresh);
     setActiveSession(null);
+    setActiveStory(null);
     setActiveTab('learn');
+    setShowDailyKana(shouldShowDailyHiraganaPopup(fresh));
   }, []);
 
   const handleInstallPwa = async () => {
@@ -216,7 +279,6 @@ export function App() {
     }
   };
 
-  // Full-screen focused Lesson Player mode
   if (activeSession) {
     return (
       <LessonPlayer
@@ -237,6 +299,20 @@ export function App() {
     );
   }
 
+  if (activeStory) {
+    return (
+      <StoryPlayer
+        key={activeStory.id}
+        episode={activeStory}
+        soundEnabled={state.settings.soundEnabled}
+        showRomaji={state.settings.showRomaji}
+        onToggleRomaji={handleToggleRomaji}
+        onComplete={handleCompleteStory}
+        onExit={() => setActiveStory(null)}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <TopBar
@@ -250,7 +326,11 @@ export function App() {
         <div className="install-banner">
           <span>Install LangLen for offline daily practice</span>
           <div className="install-banner-actions">
-            <button type="button" className="btn-tactile btn-primary btn-sm" onClick={handleInstallPwa}>
+            <button
+              type="button"
+              className="btn-tactile btn-primary btn-sm"
+              onClick={handleInstallPwa}
+            >
               <Download size={14} /> Install
             </button>
             <button
@@ -271,13 +351,19 @@ export function App() {
             state={state}
             onStartLesson={handleStartLesson}
             onStartBlitz={handleStartBlitz}
+            onStartStory={handleStartStory}
+            onGoToPractice={() => setActiveTab('practice')}
           />
+        )}
+        {activeTab === 'stories' && (
+          <StoriesView state={state} onStartStory={handleStartStory} />
         )}
         {activeTab === 'practice' && (
           <PracticeView
             state={state}
             onStartBlitz={handleStartBlitz}
             onStartHeartRescue={handleStartHeartRescue}
+            onOpenDailyKana={() => setShowDailyKana(true)}
           />
         )}
         {activeTab === 'progress' && (
@@ -298,6 +384,14 @@ export function App() {
         }}
         unclaimedQuestsCount={unclaimedQuestsCount}
       />
+
+      {showDailyKana && state.activeLanguage === 'ja' && (
+        <DailyHiraganaModal
+          soundEnabled={state.settings.soundEnabled}
+          onResult={handleDailyKanaResult}
+          onSkip={handleSkipDailyKana}
+        />
+      )}
 
       {showSettings && (
         <SettingsModal
