@@ -51,128 +51,147 @@ function encodePng(width, height, rgba) {
   ]);
 }
 
-function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
-  const v0x = cx - ax;
-  const v0y = cy - ay;
-  const v1x = bx - ax;
-  const v1y = by - ay;
-  const v2x = px - ax;
-  const v2y = py - ay;
-
-  const dot00 = v0x * v0x + v0y * v0y;
-  const dot01 = v0x * v1x + v0y * v1y;
-  const dot02 = v0x * v2x + v0y * v2y;
-  const dot11 = v1x * v1x + v1y * v1y;
-  const dot12 = v1x * v2x + v1y * v2y;
-
-  const invDenom = 1 / (dot00 * dot11 - dot01 * dot01 || 1);
-  const u = (dot11 * dot02 - dot01 * dot12) * invDenom;
-  const v = (dot00 * dot12 - dot01 * dot02) * invDenom;
-  return u >= 0 && v >= 0 && u + v <= 1;
+function inEllipse(px, py, cx, cy, rx, ry, angleRad = 0) {
+  const dx = px - cx;
+  const dy = py - cy;
+  const cos = Math.cos(-angleRad);
+  const sin = Math.sin(-angleRad);
+  const ux = dx * cos - dy * sin;
+  const uy = dx * sin + dy * cos;
+  return (ux * ux) / (rx * rx) + (uy * uy) / (ry * ry) <= 1;
 }
 
-function renderIcon(size, maskable) {
+function inRoundedRect(px, py, x, y, w, h, r) {
+  if (px < x || px > x + w || py < y || py > y + h) return false;
+  const rx = Math.max(x + r - px, 0, px - (x + w - r));
+  const ry = Math.max(y + r - py, 0, py - (y + h - r));
+  return Math.hypot(rx, ry) <= r;
+}
+
+function renderRaccoonIcon(size, maskable) {
   const rgba = Buffer.alloc(size * size * 4);
-  const scale = maskable ? 0.72 : 0.88;
-  const cx = size / 2;
-  const cy = size / 2;
-  const radius = maskable ? 0 : size * 0.23;
-
-  const eyeOffsetX = size * 0.145 * scale;
-  const eyeY = cy - size * 0.04 * scale;
-  const lensR = size * 0.145 * scale;
-  const frameW = Math.max(2, size * 0.032 * scale);
-  const pupilR = size * 0.058 * scale;
-  const glintR = size * 0.02 * scale;
-
-  const beakTopY = cy + size * 0.11 * scale;
-  const beakBotY = cy + size * 0.21 * scale;
-  const beakHalfW = size * 0.068 * scale;
+  const s = (maskable ? 0.72 : 0.88) * (size / 64);
+  const ox = size / 2;
+  const oy = size / 2;
+  const cornerR = maskable ? 0 : size * 0.23;
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const idx = (y * size + x) * 4;
 
       let alpha = 255;
-      if (radius > 0) {
-        const rx = Math.max(radius - x, 0, x - (size - 1 - radius));
-        const ry = Math.max(radius - y, 0, y - (size - 1 - radius));
+      if (cornerR > 0) {
+        const rx = Math.max(cornerR - x, 0, x - (size - 1 - cornerR));
+        const ry = Math.max(cornerR - y, 0, y - (size - 1 - cornerR));
         const d = Math.hypot(rx, ry);
-        if (d > radius) alpha = 0;
-        else if (d > radius - 1.2) alpha = Math.round(((radius - d) / 1.2) * 255);
+        if (d > cornerR) alpha = 0;
+        else if (d > cornerR - 1.2) alpha = Math.round(((cornerR - d) / 1.2) * 255);
       }
       if (alpha === 0) continue;
 
-      // Fresh emerald-to-teal gradient background
+      // Raccoon bandit slate gradient background (#465066 -> #2F3748)
       const t = (x + y) / (size * 2);
-      let r = Math.round(16 * (1 - t) + 5 * t);
-      let g = Math.round(185 * (1 - t) + 150 * t);
-      let b = Math.round(129 * (1 - t) + 105 * t);
+      let r = Math.round(70 * (1 - t) + 47 * t);
+      let g = Math.round(80 * (1 - t) + 55 * t);
+      let b = Math.round(102 * (1 - t) + 72 * t);
 
-      // Soft mint belly glow at lower center
-      const bellyDist = Math.hypot((x - cx) * 0.85, (y - (cy + size * 0.26 * scale)) * 1.1);
-      if (bellyDist < size * 0.22 * scale) {
-        r = 167;
+      // Normalized coordinates centered at (32, 32)
+      const nx = 32 + (x - ox) / s;
+      const ny = 32 + (y - oy) / s;
+
+      // Outer raccoon ears
+      if (
+        inEllipse(nx, ny, 19, 19, 6.2, 7.2, -0.35) ||
+        inEllipse(nx, ny, 45, 19, 6.2, 7.2, 0.35)
+      ) {
+        r = 37;
+        g = 44;
+        b = 61;
+      }
+
+      // Cream inner ears
+      if (
+        inEllipse(nx, ny, 19.5, 19.5, 3.2, 4.1, -0.35) ||
+        inEllipse(nx, ny, 44.5, 19.5, 3.2, 4.1, 0.35)
+      ) {
+        r = 243;
+        g = 236;
+        b = 227;
+      }
+
+      // Main raccoon head (#707B93)
+      if (inEllipse(nx, ny, 32, 34.5, 20, 16)) {
+        r = 112;
+        g = 123;
+        b = 147;
+      }
+
+      // Forehead stripe
+      if (inRoundedRect(nx, ny, 29.8, 18.6, 4.4, 9.5, 2.1)) {
+        r = 50;
+        g = 59;
+        b = 78;
+      }
+
+      // Dark bandit eye mask (#222938)
+      if (
+        inEllipse(nx, ny, 22.5, 33.5, 8.6, 6.3, -0.18) ||
+        inEllipse(nx, ny, 41.5, 33.5, 8.6, 6.3, 0.18)
+      ) {
+        r = 34;
+        g = 41;
+        b = 56;
+      }
+
+      // Warm cream snout (#F7F3EC)
+      if (inEllipse(nx, ny, 32, 42.5, 11.4, 6.9)) {
+        r = 247;
         g = 243;
-        b = 208;
+        b = 236;
       }
 
-      // Twin minimalist owl-lens circles
-      const dLeft = Math.hypot(x - (cx - eyeOffsetX), y - eyeY);
-      const dRight = Math.hypot(x - (cx + eyeOffsetX), y - eyeY);
-      const dEye = Math.min(dLeft, dRight);
-
-      if (dEye <= lensR + frameW) {
-        if (dEye <= lensR) {
-          r = 255;
-          g = 255;
-          b = 255;
-        } else {
-          r = 6;
-          g = 95;
-          b = 70;
-        }
-      }
-
-      // Pupils + crisp eye sparkle
-      const dPupilL = Math.hypot(x - (cx - eyeOffsetX + size * 0.008), y - eyeY);
-      const dPupilR = Math.hypot(x - (cx + eyeOffsetX + size * 0.008), y - eyeY);
-      if (dPupilL <= pupilR || dPupilR <= pupilR) {
-        r = 15;
-        g = 23;
-        b = 42;
-      }
-
-      const dGlintL = Math.hypot(
-        x - (cx - eyeOffsetX + size * 0.025 * scale),
-        y - (eyeY - size * 0.022 * scale),
-      );
-      const dGlintR = Math.hypot(
-        x - (cx + eyeOffsetX + size * 0.025 * scale),
-        y - (eyeY - size * 0.022 * scale),
-      );
-      if (dGlintL <= glintR || dGlintR <= glintR) {
+      // Bright white sclera eyes
+      if (
+        Math.hypot(nx - 22.8, ny - 33.2) <= 3.9 ||
+        Math.hypot(nx - 41.2, ny - 33.2) <= 3.9
+      ) {
         r = 255;
         g = 255;
         b = 255;
       }
 
-      // Warm amber beak
+      // Deep pupils
       if (
-        pointInTriangle(
-          x,
-          y,
-          cx - beakHalfW,
-          beakTopY,
-          cx + beakHalfW,
-          beakTopY,
-          cx,
-          beakBotY,
-        )
+        Math.hypot(nx - 23.2, ny - 33.2) <= 2.2 ||
+        Math.hypot(nx - 40.8, ny - 33.2) <= 2.2
       ) {
-        r = 245;
-        g = 158;
-        b = 11;
+        r = 24;
+        g = 29;
+        b = 41;
+      }
+
+      // Crisp catchlights
+      if (
+        Math.hypot(nx - 24, ny - 32.2) <= 0.85 ||
+        Math.hypot(nx - 41.6, ny - 32.2) <= 0.85
+      ) {
+        r = 255;
+        g = 255;
+        b = 255;
+      }
+
+      // Cute button nose
+      if (inEllipse(nx, ny, 32, 40.2, 3.3, 2.3)) {
+        r = 30;
+        g = 36;
+        b = 50;
+      }
+
+      // Woodland copper scarf accent (#E07A38)
+      if (inRoundedRect(nx, ny, 21, 50.8, 22, 4.8, 2.4)) {
+        r = 224;
+        g = 122;
+        b = 56;
       }
 
       rgba[idx] = r;
@@ -194,8 +213,8 @@ const targets = [
 ];
 
 for (const t of targets) {
-  const png = renderIcon(t.size, t.maskable);
+  const png = renderRaccoonIcon(t.size, t.maskable);
   fs.writeFileSync(path.join(outDir, t.file), png);
 }
 
-console.log(`Generated ${targets.length} LangLen PWA icons in ${outDir}`);
+console.log(`Generated ${targets.length} LangLen Raccoon PWA icons in ${outDir}`);

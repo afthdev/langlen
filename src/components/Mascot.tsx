@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export type MascotMood = 'idle' | 'happy' | 'cheer' | 'encourage';
 
@@ -9,10 +9,12 @@ interface MascotProps {
 }
 
 /**
- * Lenny — LangLen's minimalist geometric owl-lens mascot.
- * Drawn purely with clean vector geometry for crispness at any DPI.
+ * Lenny — LangLen's playful geometric Raccoon mascot.
+ * Drawn with clean vector geometry for crispness at any DPI.
  */
 export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, className = '' }) => {
+  const uid = useId().replace(/:/g, '');
+  const tailClipId = `raccoon-tail-${uid}`;
   const isCheering = mood === 'cheer' || mood === 'happy';
   const isEncourage = mood === 'encourage';
 
@@ -26,70 +28,150 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
       className={className}
       aria-hidden="true"
     >
+      <defs>
+        <clipPath id={tailClipId}>
+          {isCheering ? (
+            <path d="M53 58 C68 54 76 40 71 29 C67 22 57 25 54 36 C52 44 51 52 53 58 Z" />
+          ) : (
+            <path d="M53 62 C67 60 76 49 72 39 C69 32 59 35 55 44 C52 51 51 57 53 62 Z" />
+          )}
+        </clipPath>
+      </defs>
+
       {/* Subtle ground shadow */}
-      <ellipse cx="40" cy="73" rx="22" ry="4" fill="currentColor" opacity="0.1" />
+      <ellipse cx="40" cy="74" rx="22" ry="3.5" fill="currentColor" opacity="0.11" />
 
-      {/* Ears / tuft */}
-      <path d="M22 25 L18 13 L31 19 Z" fill="#059669" />
-      <path d="M58 25 L62 13 L49 19 Z" fill="#059669" />
+      {/* Ringed bushy raccoon tail */}
+      <g clipPath={`url(#${tailClipId})`}>
+        <rect x="48" y="20" width="30" height="46" fill="#717B90" />
+        {isCheering ? (
+          <>
+            <path d="M52 47 L75 41 L76 47 L52 53 Z" fill="#2A3142" />
+            <path d="M54 35 L76 30 L77 36 L55 41 Z" fill="#2A3142" />
+            <path d="M58 24 L74 21 L75 27 L58 29 Z" fill="#2A3142" />
+          </>
+        ) : (
+          <>
+            <path d="M52 52 L76 48 L77 54 L52 58 Z" fill="#2A3142" />
+            <path d="M54 42 L76 38 L77 44 L55 48 Z" fill="#2A3142" />
+            <path d="M58 33 L74 30 L75 35 L58 38 Z" fill="#2A3142" />
+          </>
+        )}
+      </g>
 
-      {/* Rounded body */}
-      <rect x="16" y="16" width="48" height="52" rx="24" fill="#10B981" />
+      {/* Rounded raccoon body */}
+      <rect x="20" y="42" width="40" height="29" rx="18" fill="#5A647A" />
 
-      {/* Soft mint belly */}
-      <ellipse cx="40" cy="54" rx="16" ry="11" fill="#A7F3D0" opacity="0.92" />
+      {/* Warm cream belly */}
+      <ellipse cx="40" cy="60" rx="13" ry="9" fill="#F3ECE3" />
 
-      {/* Wings */}
+      {/* Paws */}
       {isCheering ? (
         <>
           <path
-            d="M16 41 C8 34 8 24 17 27"
-            stroke="#059669"
-            strokeWidth="7"
+            d="M22 50 C13 45 11 36 17 34"
+            stroke="#2D3446"
+            strokeWidth="6.5"
             strokeLinecap="round"
           />
           <path
-            d="M64 41 C72 34 72 24 63 27"
-            stroke="#059669"
-            strokeWidth="7"
+            d="M58 50 C67 45 69 36 63 34"
+            stroke="#2D3446"
+            strokeWidth="6.5"
             strokeLinecap="round"
           />
         </>
       ) : (
         <>
           <path
-            d="M17 38 C11 42 12 52 18 53"
-            stroke="#059669"
-            strokeWidth="6.5"
+            d="M22 51 C16 54 17 61 23 61"
+            stroke="#2D3446"
+            strokeWidth="6"
             strokeLinecap="round"
           />
           <path
-            d="M63 38 C69 42 68 52 62 53"
-            stroke="#059669"
-            strokeWidth="6.5"
+            d="M58 51 C64 54 63 61 57 61"
+            stroke="#2D3446"
+            strokeWidth="6"
             strokeLinecap="round"
           />
         </>
       )}
 
-      {/* Minimalist signature "Lens" eyeglasses framing eyes */}
-      <circle cx="30.5" cy="34.5" r="9.5" fill="#FFFFFF" stroke="#065F46" strokeWidth="2.5" />
-      <circle cx="49.5" cy="34.5" r="9.5" fill="#FFFFFF" stroke="#065F46" strokeWidth="2.5" />
-      <line x1="40" y1="34.5" x2="40" y2="34.5" stroke="#065F46" strokeWidth="3" />
+      {/* Woodland copper explorer scarf */}
+      <rect x="23.5" y="44" width="33" height="7.5" rx="3.75" fill="#E07A38" />
+      <path d="M46 49.5 L53 58.5 L45 57.5 Z" fill="#C45E20" />
 
-      {/* Eyes by mood */}
+      {/* Rounded raccoon ears */}
+      <path d="M17 27 C14 16 19 9 29 14 L32 20 Z" fill="#3C4559" />
+      <path d="M63 27 C66 16 61 9 51 14 L48 20 Z" fill="#3C4559" />
+      <path d="M20 24 C18.5 17 21.5 13 27.5 16.5 L29 21 Z" fill="#F3ECE3" />
+      <path d="M60 24 C61.5 17 58.5 13 52.5 16.5 L51 21 Z" fill="#F3ECE3" />
+      <path d="M21.5 22.5 C20.8 18.5 22.5 16 26.2 18 Z" fill="#F1B7A4" opacity="0.7" />
+      <path d="M58.5 22.5 C59.2 18.5 57.5 16 53.8 18 Z" fill="#F1B7A4" opacity="0.7" />
+
+      {/* Fluffy wide raccoon head */}
+      <path
+        d="M17 31 C17 19.5 27 13.5 40 13.5 C53 13.5 63 19.5 63 31 C65 34.5 64 39 59.5 41.5 C54.5 46 47.5 47.5 40 47.5 C32.5 47.5 25.5 46 20.5 41.5 C16 39 15 34.5 17 31 Z"
+        fill="#667087"
+      />
+
+      {/* Forehead center stripe */}
+      <rect x="37.5" y="13.8" width="5" height="12.5" rx="2.5" fill="#343D50" />
+
+      {/* Cream brow tufts above mask */}
+      <path
+        d="M23 23.5 Q29 20.5 34.5 23.5"
+        stroke="#F6F1EA"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M45.5 23.5 Q51 20.5 57 23.5"
+        stroke="#F6F1EA"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+
+      {/* Signature dark raccoon bandit eye mask */}
+      <ellipse
+        cx="29"
+        cy="31.5"
+        rx="10"
+        ry="7.4"
+        transform="rotate(-10 29 31.5)"
+        fill="#252C3D"
+      />
+      <ellipse
+        cx="51"
+        cy="31.5"
+        rx="10"
+        ry="7.4"
+        transform="rotate(10 51 31.5)"
+        fill="#252C3D"
+      />
+      <rect x="35.5" y="28.5" width="9" height="6" rx="3" fill="#252C3D" />
+
+      {/* Warm cream snout & lower cheeks */}
+      <ellipse cx="40" cy="40" rx="13.5" ry="7.8" fill="#F7F3EC" />
+
+      {/* Rosy cheeks */}
+      <circle cx="22.5" cy="39.5" r="2.7" fill="#F29E8E" opacity="0.65" />
+      <circle cx="57.5" cy="39.5" r="2.7" fill="#F29E8E" opacity="0.65" />
+
+      {/* Expressive eyes */}
       {mood === 'cheer' ? (
         <>
           <path
-            d="M26.5 35.5 Q30.5 30.5 34.5 35.5"
-            stroke="#0F172A"
+            d="M25.5 32.5 Q29.5 27.8 33.5 32.5"
+            stroke="#FFFFFF"
             strokeWidth="2.6"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M45.5 35.5 Q49.5 30.5 53.5 35.5"
-            stroke="#0F172A"
+            d="M46.5 32.5 Q50.5 27.8 54.5 32.5"
+            stroke="#FFFFFF"
             strokeWidth="2.6"
             strokeLinecap="round"
             fill="none"
@@ -97,27 +179,95 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
         </>
       ) : (
         <>
-          <circle cx="31" cy={isEncourage ? 35.5 : 34.5} r="4" fill="#0F172A" />
-          <circle cx="50" cy={isEncourage ? 35.5 : 34.5} r="4" fill="#0F172A" />
-          <circle cx="32.4" cy={isEncourage ? 34 : 33} r="1.4" fill="#FFFFFF" />
-          <circle cx="51.4" cy={isEncourage ? 34 : 33} r="1.4" fill="#FFFFFF" />
+          <circle cx="29.5" cy="31.2" r="4.6" fill="#FFFFFF" />
+          <circle cx="50.5" cy="31.2" r="4.6" fill="#FFFFFF" />
+          <circle cx="30" cy={isEncourage ? 32 : 31.2} r="2.6" fill="#181D29" />
+          <circle cx="50" cy={isEncourage ? 32 : 31.2} r="2.6" fill="#181D29" />
+          <circle cx="31.1" cy={isEncourage ? 30.8 : 30} r="1.05" fill="#FFFFFF" />
+          <circle cx="51.1" cy={isEncourage ? 30.8 : 30} r="1.05" fill="#FFFFFF" />
         </>
       )}
 
-      {/* Warm blush cheeks */}
-      <circle cx="21" cy="43" r="3" fill="#FDA4AF" opacity="0.65" />
-      <circle cx="59" cy="43" r="3" fill="#FDA4AF" opacity="0.65" />
+      {/* Button nose */}
+      <path
+        d="M36.4 36.2 Q40 34.8 43.6 36.2 Q43.1 39.8 40 40.7 Q36.9 39.8 36.4 36.2 Z"
+        fill="#1E2432"
+      />
+      <circle cx="39" cy="37" r="0.9" fill="#FFFFFF" opacity="0.6" />
 
-      {/* Beak */}
-      <path d="M36.5 41 L43.5 41 L40 46.5 Z" fill="#F59E0B" />
+      {/* Friendly smile */}
+      {isCheering ? (
+        <path
+          d="M35.5 42.4 Q38 45 40 42.8 Q42 45 44.5 42.4"
+          stroke="#252C3D"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      ) : isEncourage ? (
+        <path
+          d="M37 43 Q40 44.4 43 43"
+          stroke="#252C3D"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          fill="none"
+        />
+      ) : (
+        <path
+          d="M36.4 42.2 Q38.4 44.1 40 42.5 Q41.6 44.1 43.6 42.2"
+          stroke="#252C3D"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      )}
 
-      {/* Sparkle star when cheering */}
+      {/* Warm copper sparkle when cheering */}
       {mood === 'cheer' && (
         <path
-          d="M66 11 L67.8 15.2 L72 17 L67.8 18.8 L66 23 L64.2 18.8 L60 17 L64.2 15.2 Z"
-          fill="#F59E0B"
+          d="M66 9 L67.8 13.2 L72 15 L67.8 16.8 L66 21 L64.2 16.8 L60 15 L64.2 13.2 Z"
+          fill="#E07A38"
         />
       )}
     </svg>
   );
 };
+
+/**
+ * Compact geometric Raccoon emblem for the app TopBar brand mark.
+ */
+export const RaccoonMark: React.FC<{ size?: number }> = ({ size = 28 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect width="36" height="36" rx="11" fill="#465066" />
+    {/* Ears */}
+    <path d="M7.5 14 C6.5 9.2 9 6.5 13.5 8.5 L15 11.5 Z" fill="#2A3142" />
+    <path d="M28.5 14 C29.5 9.2 27 6.5 22.5 8.5 L21 11.5 Z" fill="#2A3142" />
+    <path d="M9.2 12.6 C8.7 10 10.2 8.5 12.6 9.8 Z" fill="#F3ECE3" />
+    <path d="M26.8 12.6 C27.3 10 25.8 8.5 23.4 9.8 Z" fill="#F3ECE3" />
+    {/* Head */}
+    <ellipse cx="18" cy="19.5" rx="11.2" ry="9.2" fill="#707B93" />
+    {/* Bandit mask */}
+    <ellipse cx="12.8" cy="19" rx="4.8" ry="3.6" transform="rotate(-10 12.8 19)" fill="#222938" />
+    <ellipse cx="23.2" cy="19" rx="4.8" ry="3.6" transform="rotate(10 23.2 19)" fill="#222938" />
+    {/* Snout */}
+    <ellipse cx="18" cy="24" rx="6.4" ry="4" fill="#F7F3EC" />
+    {/* Eyes */}
+    <circle cx="13" cy="18.8" r="2.2" fill="#FFFFFF" />
+    <circle cx="23" cy="18.8" r="2.2" fill="#FFFFFF" />
+    <circle cx="13.3" cy="18.8" r="1.2" fill="#181D29" />
+    <circle cx="22.7" cy="18.8" r="1.2" fill="#181D29" />
+    {/* Nose */}
+    <ellipse cx="18" cy="22.6" rx="2" ry="1.4" fill="#1E2432" />
+    {/* Subtle copper collar accent */}
+    <rect x="12" y="28.2" width="12" height="2.6" rx="1.3" fill="#E07A38" />
+  </svg>
+);
