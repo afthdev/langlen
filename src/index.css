@@ -3266,3 +3266,842 @@ button {
     justify-content: space-between;
   }
 }
+
+
+/* ==========================================================================
+   LangLen UI/UX Upgrade — Editorial Craft, Animated Vectors & Interactivity
+   ========================================================================== */
+:root {
+  --font-editorial: 'Iowan Old Style', 'New York', 'Charter', Georgia, serif;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 120;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 140ms ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.brand-name,
+.hero-title,
+.unit-title,
+.campaign-hero h1,
+.section-intro h1,
+.celebration-title {
+  font-family: var(--font-editorial);
+}
+
+.hero-title {
+  font-size: 1.48rem;
+  line-height: 1.2;
+}
+
+/* Vector & Mascot GPU Animations (transform + opacity only) */
+@keyframes vecDriftSlow {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes vecDriftRev {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-5px);
+  }
+}
+
+@keyframes vecSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes vecFloatCard {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes vecPulseSoft {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes vecSteamRise {
+  0% {
+    transform: translateY(3px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-2px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-6px);
+    opacity: 0.1;
+  }
+}
+
+@keyframes vecPetalDrift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-14deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate(8px, 7px) rotate(22deg);
+    opacity: 0.65;
+  }
+}
+
+@keyframes mascotTailWag {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes mascotBlink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes mascotEarPerk {
+  0%,
+  84%,
+  100% {
+    transform: rotate(0deg);
+  }
+  90% {
+    transform: rotate(-6deg);
+  }
+  95% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes mascotBounceExcited {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  30% {
+    transform: scale(1.12, 0.92) translateY(2px);
+  }
+  60% {
+    transform: scale(0.96, 1.08) translateY(-10px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes speechPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes xpSparkPop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes currentNodePulse {
+  0%,
+  100% {
+    box-shadow: 0 6px 0 var(--unit-accent-shadow), 0 0 0 7px var(--unit-soft);
+  }
+  50% {
+    box-shadow: 0 6px 0 var(--unit-accent-shadow), 0 0 0 13px color-mix(in srgb, var(--unit-accent) 22%, transparent);
+  }
+}
+
+@keyframes staggerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vec-drift-slow {
+  animation: vecDriftSlow 5.2s ease-in-out infinite;
+}
+
+.vec-drift-rev {
+  animation: vecDriftRev 6.4s ease-in-out infinite;
+}
+
+.vec-sway {
+  animation: vecSway 3.8s ease-in-out infinite;
+}
+
+.vec-float-card {
+  animation: vecFloatCard 3.2s ease-in-out infinite;
+}
+
+.vec-pulse-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vecPulseSoft 3.4s ease-in-out infinite;
+}
+
+.vec-steam {
+  animation: vecSteamRise 2.2s ease-in-out infinite;
+}
+
+.vec-steam-2 {
+  animation-delay: 0.7s;
+}
+
+.vec-petal {
+  animation: vecPetalDrift 4.6s ease-in-out infinite;
+}
+
+.vec-petal-2 {
+  animation-delay: 1.2s;
+}
+
+.vec-petal-3 {
+  animation-delay: 2.3s;
+}
+
+.mascot-svg .mascot-tail {
+  animation: mascotTailWag 2.8s ease-in-out infinite;
+}
+
+.mascot-svg.mood-cheer .mascot-tail {
+  animation-duration: 0.9s;
+}
+
+.mascot-svg .mascot-eyes {
+  animation: mascotBlink 4.6s ease-in-out infinite;
+}
+
+.mascot-svg .mascot-ear-l {
+  animation: mascotEarPerk 5.2s ease-in-out infinite;
+}
+
+.mascot-svg .mascot-ear-r {
+  animation: mascotEarPerk 5.2s ease-in-out infinite 0.15s;
+}
+
+.mascot-svg .mascot-sparkle {
+  animation: vecPulseSoft 1.2s ease-in-out infinite;
+}
+
+.lesson-node.current {
+  animation: currentNodePulse 2.4s ease-in-out infinite;
+}
+
+.stagger-in {
+  animation: staggerEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 45ms);
+}
+
+/* Illustrated Hero Card & Interactive Lenny */
+.hero-card-illustrated {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  position: relative;
+  overflow: visible;
+}
+
+.hero-top-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.hero-visual-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 210px;
+  height: 112px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  padding: 4px 8px 0;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.hero-panorama-svg {
+  width: 204px;
+  height: 108px;
+  display: block;
+}
+
+.hero-mascot-dock {
+  position: absolute;
+  right: 8px;
+  bottom: -6px;
+  z-index: 4;
+}
+
+.interactive-mascot-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mascot-tap-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease;
+}
+
+.mascot-tap-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.mascot-tap-btn.is-excited {
+  animation: mascotBounceExcited 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascot-speech-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 230px;
+  padding: 7px 11px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  z-index: 20;
+  animation: speechPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Unit Vector Emblems */
+.unit-art-badge {
+  width: 68px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.unit-art-svg {
+  width: 62px;
+  height: 52px;
+  display: block;
+}
+
+/* Campaign Stories Vector Postcards */
+.campaign-hero-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.campaign-mascot-col {
+  flex-shrink: 0;
+}
+
+.story-postcard-wrap {
+  position: relative;
+  width: 112px;
+  height: 72px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.story-art-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.story-chapter-float {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: auto;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+}
+
+.story-header-illustrated {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.story-header-art {
+  width: 96px;
+  height: 62px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.story-beat-enter {
+  animation: staggerEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Practice Arena Illustrated Cards */
+.arcade-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.practice-art-svg {
+  width: 84px;
+  height: 60px;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Interactive Kana Calligraphy Tracing Studio */
+.kana-spotlight-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.spotlight-btn-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.trace-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+.kana-trace-card {
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1.5px solid var(--border);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.kana-trace-card.is-burst {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.kana-trace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kana-trace-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.kana-trace-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trace-mini-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+.trace-mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.trace-check-btn:not(:disabled) {
+  background: var(--success);
+  color: #ffffff;
+  border-color: var(--success-dark);
+}
+
+.kana-trace-stage {
+  position: relative;
+  height: 132px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.kana-trace-stage::before,
+.kana-trace-stage::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background: var(--border);
+  opacity: 0.55;
+}
+
+.kana-trace-stage::before {
+  width: 100%;
+  height: 1px;
+  top: 50%;
+}
+
+.kana-trace-stage::after {
+  height: 100%;
+  width: 1px;
+  left: 50%;
+}
+
+.kana-trace-guide {
+  position: absolute;
+  font-size: 5.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-soft);
+  opacity: 0.22;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kana-trace-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.trace-stamp {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--success);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  animation: xpSparkPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Interactive 3D Flip Flashcards Deck */
+.view-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.flashcard-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 4px;
+}
+
+.flashcard-meta-bar {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flashcard-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.flashcard-scene {
+  width: 100%;
+  max-width: 460px;
+  perspective: 1100px;
+}
+
+.flashcard-card {
+  position: relative;
+  width: 100%;
+  min-height: 224px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flashcard-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 5px 0 var(--border), var(--shadow-sm);
+}
+
+.flashcard-front {
+  background: var(--surface);
+}
+
+.flashcard-back {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  transform: rotateY(180deg);
+}
+
+.flashcard-hint-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.flashcard-term {
+  font-family: var(--font-editorial);
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.flashcard-reading {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.flashcard-mastered-pill {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success-dark);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.flashcard-meaning {
+  font-family: var(--font-editorial);
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.flashcard-example {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.flashcard-example-trans {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.flashcard-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Lesson Player Reactive Mascot + XP Spark */
+.feedback-with-mascot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.feedback-mascot-pop {
+  flex-shrink: 0;
+  animation: speechPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.xp-spark-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-on-fill);
+  font-size: 0.74rem;
+  font-weight: 800;
+  animation: xpSparkPop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (max-width: 680px) {
+  .kana-spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-visual-stage {
+    width: 100%;
+  }
+
+  .unit-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vec-drift-slow,
+  .vec-drift-rev,
+  .vec-sway,
+  .vec-float-card,
+  .vec-pulse-soft,
+  .vec-steam,
+  .vec-petal,
+  .mascot-svg .mascot-tail,
+  .mascot-svg .mascot-eyes,
+  .mascot-svg .mascot-ear-l,
+  .mascot-svg .mascot-ear-r,
+  .mascot-svg .mascot-sparkle,
+  .lesson-node.current,
+  .path-mascot-float,
+  .start-pill,
+  .stagger-in,
+  .story-beat-enter {
+    animation: none !important;
+  }
+}

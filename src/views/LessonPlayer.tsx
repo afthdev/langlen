@@ -876,25 +876,41 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             <div className="lesson-footer-inner">
               {feedback ? (
                 <>
-                  <div className="feedback-copy">
-                    <div className="feedback-headline">
-                      {feedback.status === 'correct' ? (
-                        <>
-                          <CheckCircle2 size={22} />
-                          <strong>
-                            {combo >= 3 ? `Awesome! ${combo}x Streak!` : 'Spot on!'}
-                          </strong>
-                        </>
-                      ) : (
-                        <>
-                          <XCircle size={22} />
-                          <strong>
-                            Not quite — answer: {feedback.correctAnswer}
-                          </strong>
-                        </>
-                      )}
+                  <div className="feedback-with-mascot">
+                    <Mascot
+                      mood={
+                        feedback.status === 'wrong'
+                          ? 'encourage'
+                          : combo >= 2
+                            ? 'cheer'
+                            : 'happy'
+                      }
+                      size={48}
+                      className="feedback-mascot-pop"
+                    />
+                    <div className="feedback-copy">
+                      <div className="feedback-headline">
+                        {feedback.status === 'correct' ? (
+                          <>
+                            <CheckCircle2 size={22} />
+                            <strong>
+                              {combo >= 3 ? `Awesome! ${combo}x Streak!` : 'Spot on!'}
+                            </strong>
+                            <span className="xp-spark-badge" aria-hidden="true">
+                              +{combo >= 3 ? 6 : 4} XP
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle size={22} />
+                            <strong>
+                              Not quite — answer: {feedback.correctAnswer}
+                            </strong>
+                          </>
+                        )}
+                      </div>
+                      <p className="feedback-tip">{feedback.tip}</p>
                     </div>
-                    <p className="feedback-tip">{feedback.tip}</p>
                   </div>
                   <button
                     type="button"

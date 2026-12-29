@@ -1,11 +1,26 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Heart, Search, Sparkles, Volume2, Zap } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Layers,
+  LayoutGrid,
+  RotateCw,
+  Search,
+  Shuffle,
+  Sparkles,
+  Volume2,
+  Zap,
+} from 'lucide-react';
 import type { UserState } from '../types/langlen';
 import { getAllVocabForLanguage } from '../data/curriculum';
 import { LANGUAGES } from '../data/languages';
 import { MAX_HEARTS } from '../lib/storage';
-import { speakPhrase } from '../lib/audio';
+import { playTapSound, speakPhrase } from '../lib/audio';
 import { KanaStudio } from '../components/KanaStudio';
+import { PracticeModeArtwork } from '../components/SceneArtwork';
 
 interface PracticeViewProps {
   state: UserState;
@@ -22,6 +37,10 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [onlyMastered, setOnlyMastered] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'flashcards'>('grid');
+  const [cardIndex, setCardIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
 
   const lang = state.activeLanguage;
   const langMeta = LANGUAGES[lang];
@@ -30,7 +49,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
 
   const filteredVocab = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return allVocab.filter((item) => {
+    const list = allVocab.filter((item) => {
       if (onlyMastered && !masteredSet.has(item.id)) return false;
       if (!q) return true;
       return (
@@ -40,23 +59,46 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         item.category.toLowerCase().includes(q)
       );
     });
-  }, [allVocab, masteredSet, onlyMastered, query]);
+
+    if (shuffleSeed === 0) return list;
+    const copy = [...list];
+    let s = shuffleSeed * 2654435761;
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, [allVocab, masteredSet, onlyMastered, query, shuffleSeed]);
+
+  const safeIdx = filteredVocab.length > 0 ? cardIndex % filteredVocab.length : 0;
+  const activeCard = filteredVocab[safeIdx];
+
+  const stepCard = (delta: number) => {
+    if (filteredVocab.length === 0) return;
+    playTapSound(state.settings.soundEnabled);
+    setIsFlipped(false);
+    setCardIndex((prev) => (prev + delta + filteredVocab.length) % filteredVocab.length);
+  };
 
   return (
     <div className="practice-view">
       <header className="section-intro">
         <h1>Practice Arena</h1>
         <p>
-          Play quick mini-rounds, explore alphabets, and tap any word to hear natural{' '}
-          {langMeta.name} pronunciation.
+          Play quick mini-rounds, trace Japanese kana, flip flashcards, and tap any word to hear
+          natural {langMeta.name} pronunciation.
         </p>
       </header>
 
-      {/* Arcade Cards */}
+      {/* Illustrated Arcade Cards */}
       <div className="arcade-grid">
         <article className="arcade-card arcade-emerald">
-          <div className="arcade-icon">
-            <Zap size={22} />
+          <div className="arcade-top-row">
+            <div className="arcade-icon">
+              <Zap size={22} />
+            </div>
+            <PracticeModeArtwork kind="blitz" />
           </div>
           <div className="arcade-body">
             <h2>Word Blitz</h2>
@@ -71,8 +113,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </article>
 
         <article className="arcade-card arcade-rose">
-          <div className="arcade-icon">
-            <Heart size={22} fill="currentColor" />
+          <div className="arcade-top-row">
+            <div className="arcade-icon">
+              <Heart size={22} fill="currentColor" />
+            </div>
+            <PracticeModeArtwork kind="hearts" />
           </div>
           <div className="arcade-body">
             <h2>Heart Refill Practice</h2>
@@ -115,7 +160,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         </>
       )}
 
-      {/* Interactive Phrasebook */}
+      {/* Interactive Phrasebook with 3D Flip Flashcard Deck */}
       <section className="card-surface phrasebook-section" aria-label="Interactive phrasebook">
         <div className="card-header-row">
           <div>
@@ -123,17 +168,48 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
               <BookOpen size={17} /> {langMeta.name} Phrasebook
             </h2>
             <p className="card-subtitle">
-              {masteredSet.size} of {allVocab.length} words practiced · tap speaker to listen
+              {masteredSet.size} of {allVocab.length} words practiced · flip flashcards or tap to
+              listen
             </p>
           </div>
 
           <div className="phrasebook-controls">
+            <div className="view-mode-switch" role="group" aria-label="Phrasebook view mode">
+              <button
+                type="button"
+                className={`filter-chip ${viewMode === 'grid' ? 'active' : ''}`}
+                aria-pressed={viewMode === 'grid'}
+                onClick={() => {
+                  playTapSound(state.settings.soundEnabled);
+                  setViewMode('grid');
+                }}
+              >
+                <LayoutGrid size={13} /> Grid
+              </button>
+              <button
+                type="button"
+                className={`filter-chip ${viewMode === 'flashcards' ? 'active' : ''}`}
+                aria-pressed={viewMode === 'flashcards'}
+                onClick={() => {
+                  playTapSound(state.settings.soundEnabled);
+                  setViewMode('flashcards');
+                  setIsFlipped(false);
+                }}
+              >
+                <Layers size={13} /> Flashcards
+              </button>
+            </div>
+
             <label className="search-field">
               <Search size={15} />
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCardIndex(0);
+                  setIsFlipped(false);
+                }}
                 placeholder="Search words..."
                 aria-label="Search phrasebook"
               />
@@ -141,7 +217,11 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             <button
               type="button"
               className={`filter-chip ${onlyMastered ? 'active' : ''}`}
-              onClick={() => setOnlyMastered((v) => !v)}
+              onClick={() => {
+                setOnlyMastered((v) => !v);
+                setCardIndex(0);
+                setIsFlipped(false);
+              }}
             >
               Mastered ({masteredSet.size})
             </button>
@@ -155,6 +235,98 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 ? 'Complete your first lesson to start unlocking mastered phrases!'
                 : 'No matching words found. Try another search term.'}
             </p>
+          </div>
+        ) : viewMode === 'flashcards' && activeCard ? (
+          <div className="flashcard-deck">
+            <div className="flashcard-meta-bar">
+              <span className="flashcard-counter">
+                Card {safeIdx + 1} / {filteredVocab.length}
+              </span>
+              <span className="vocab-tag">{activeCard.category}</span>
+            </div>
+
+            <div className="flashcard-scene">
+              <button
+                type="button"
+                className={`flashcard-card ${isFlipped ? 'is-flipped' : ''}`}
+                onClick={() => {
+                  playTapSound(state.settings.soundEnabled);
+                  setIsFlipped((f) => !f);
+                }}
+                aria-label={
+                  isFlipped
+                    ? `Back of flashcard: ${activeCard.meaning}. Click to flip back`
+                    : `Front of flashcard: ${activeCard.term}. Click to reveal meaning`
+                }
+              >
+                <div className="flashcard-face flashcard-front">
+                  <span className="flashcard-hint-kicker">
+                    <RotateCw size={12} /> Tap card to flip
+                  </span>
+                  <strong className="flashcard-term">{activeCard.term}</strong>
+                  {activeCard.reading && (lang !== 'ja' || state.settings.showRomaji) && (
+                    <span className="flashcard-reading">{activeCard.reading}</span>
+                  )}
+                  {masteredSet.has(activeCard.id) && (
+                    <span className="flashcard-mastered-pill">
+                      <CheckCircle2 size={13} /> Mastered
+                    </span>
+                  )}
+                </div>
+
+                <div className="flashcard-face flashcard-back">
+                  <span className="flashcard-hint-kicker">Meaning &amp; Example</span>
+                  <strong className="flashcard-meaning">{activeCard.meaning}</strong>
+                  <p className="flashcard-example">{activeCard.example}</p>
+                  {activeCard.exampleMeaning && (
+                    <p className="flashcard-example-trans">{activeCard.exampleMeaning}</p>
+                  )}
+                </div>
+              </button>
+            </div>
+
+            <div className="flashcard-controls">
+              <button
+                type="button"
+                className="btn-tactile btn-ghost btn-sm"
+                onClick={() => stepCard(-1)}
+                aria-label="Previous flashcard"
+              >
+                <ChevronLeft size={16} /> Prev
+              </button>
+
+              <button
+                type="button"
+                className="audio-btn"
+                onClick={() => speakPhrase(activeCard.term, lang, { enabled: true })}
+                aria-label={`Hear ${activeCard.term}`}
+              >
+                <Volume2 size={18} />
+              </button>
+
+              <button
+                type="button"
+                className="btn-tactile btn-ghost btn-sm"
+                onClick={() => {
+                  playTapSound(state.settings.soundEnabled);
+                  setShuffleSeed((s) => s + 1);
+                  setCardIndex(0);
+                  setIsFlipped(false);
+                }}
+                aria-label="Shuffle flashcards"
+              >
+                <Shuffle size={14} /> Shuffle
+              </button>
+
+              <button
+                type="button"
+                className="btn-tactile btn-primary btn-sm"
+                onClick={() => stepCard(1)}
+                aria-label="Next flashcard"
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="vocab-grid">

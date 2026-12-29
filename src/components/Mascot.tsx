@@ -1,4 +1,6 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
+import type { LanguageCode } from '../types/langlen';
+import { playCelebrateSound, playTapSound } from '../lib/audio';
 
 export type MascotMood = 'idle' | 'happy' | 'cheer' | 'encourage';
 
@@ -9,8 +11,8 @@ interface MascotProps {
 }
 
 /**
- * Lenny — LangLen's playful geometric Raccoon mascot.
- * Drawn with clean vector geometry for crispness at any DPI.
+ * Lenny — LangLen's animated, expressive geometric Raccoon mascot.
+ * Features gentle GPU-accelerated tail wag, eye blink, ear twitch, and celebratory sparkle.
  */
 export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, className = '' }) => {
   const uid = useId().replace(/:/g, '');
@@ -25,7 +27,7 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
       viewBox="0 0 80 80"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`mascot-svg mood-${mood} ${className}`}
       aria-hidden="true"
     >
       <defs>
@@ -41,22 +43,24 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
       {/* Subtle ground shadow */}
       <ellipse cx="40" cy="74" rx="22" ry="3.5" fill="currentColor" opacity="0.11" />
 
-      {/* Ringed bushy raccoon tail */}
-      <g clipPath={`url(#${tailClipId})`}>
-        <rect x="48" y="20" width="30" height="46" fill="#717B90" />
-        {isCheering ? (
-          <>
-            <path d="M52 47 L75 41 L76 47 L52 53 Z" fill="#2A3142" />
-            <path d="M54 35 L76 30 L77 36 L55 41 Z" fill="#2A3142" />
-            <path d="M58 24 L74 21 L75 27 L58 29 Z" fill="#2A3142" />
-          </>
-        ) : (
-          <>
-            <path d="M52 52 L76 48 L77 54 L52 58 Z" fill="#2A3142" />
-            <path d="M54 42 L76 38 L77 44 L55 48 Z" fill="#2A3142" />
-            <path d="M58 33 L74 30 L75 35 L58 38 Z" fill="#2A3142" />
-          </>
-        )}
+      {/* Ringed bushy raccoon tail with playful wag */}
+      <g className="mascot-tail" style={{ transformOrigin: '54px 58px' }}>
+        <g clipPath={`url(#${tailClipId})`}>
+          <rect x="48" y="20" width="30" height="46" fill="#717B90" />
+          {isCheering ? (
+            <>
+              <path d="M52 47 L75 41 L76 47 L52 53 Z" fill="#2A3142" />
+              <path d="M54 35 L76 30 L77 36 L55 41 Z" fill="#2A3142" />
+              <path d="M58 24 L74 21 L75 27 L58 29 Z" fill="#2A3142" />
+            </>
+          ) : (
+            <>
+              <path d="M52 52 L76 48 L77 54 L52 58 Z" fill="#2A3142" />
+              <path d="M54 42 L76 38 L77 44 L55 48 Z" fill="#2A3142" />
+              <path d="M58 33 L74 30 L75 35 L58 38 Z" fill="#2A3142" />
+            </>
+          )}
+        </g>
       </g>
 
       {/* Rounded raccoon body */}
@@ -73,12 +77,14 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
             stroke="#2D3446"
             strokeWidth="6.5"
             strokeLinecap="round"
+            className="mascot-paw-l"
           />
           <path
             d="M58 50 C67 45 69 36 63 34"
             stroke="#2D3446"
             strokeWidth="6.5"
             strokeLinecap="round"
+            className="mascot-paw-r"
           />
         </>
       ) : (
@@ -100,15 +106,19 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
 
       {/* Warm honey-yellow explorer scarf */}
       <rect x="23.5" y="44" width="33" height="7.5" rx="3.75" fill="#E8B03A" />
-      <path d="M46 49.5 L53 58.5 L45 57.5 Z" fill="#C78D1E" />
+      <path d="M46 49.5 L53 58.5 L45 57.5 Z" fill="#C78D1E" className="mascot-scarf" style={{ transformOrigin: '47px 50px' }} />
 
-      {/* Rounded raccoon ears */}
-      <path d="M17 27 C14 16 19 9 29 14 L32 20 Z" fill="#3C4559" />
-      <path d="M63 27 C66 16 61 9 51 14 L48 20 Z" fill="#3C4559" />
-      <path d="M20 24 C18.5 17 21.5 13 27.5 16.5 L29 21 Z" fill="#F3ECE3" />
-      <path d="M60 24 C61.5 17 58.5 13 52.5 16.5 L51 21 Z" fill="#F3ECE3" />
-      <path d="M21.5 22.5 C20.8 18.5 22.5 16 26.2 18 Z" fill="#F1B7A4" opacity="0.7" />
-      <path d="M58.5 22.5 C59.2 18.5 57.5 16 53.8 18 Z" fill="#F1B7A4" opacity="0.7" />
+      {/* Rounded raccoon ears with subtle alert twitch */}
+      <g className="mascot-ear-l" style={{ transformOrigin: '24px 23px' }}>
+        <path d="M17 27 C14 16 19 9 29 14 L32 20 Z" fill="#3C4559" />
+        <path d="M20 24 C18.5 17 21.5 13 27.5 16.5 L29 21 Z" fill="#F3ECE3" />
+        <path d="M21.5 22.5 C20.8 18.5 22.5 16 26.2 18 Z" fill="#F1B7A4" opacity="0.7" />
+      </g>
+      <g className="mascot-ear-r" style={{ transformOrigin: '56px 23px' }}>
+        <path d="M63 27 C66 16 61 9 51 14 L48 20 Z" fill="#3C4559" />
+        <path d="M60 24 C61.5 17 58.5 13 52.5 16.5 L51 21 Z" fill="#F3ECE3" />
+        <path d="M58.5 22.5 C59.2 18.5 57.5 16 53.8 18 Z" fill="#F1B7A4" opacity="0.7" />
+      </g>
 
       {/* Fluffy wide raccoon head */}
       <path
@@ -156,10 +166,10 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
       <ellipse cx="40" cy="40" rx="13.5" ry="7.8" fill="#F7F3EC" />
 
       {/* Rosy cheeks */}
-      <circle cx="22.5" cy="39.5" r="2.7" fill="#F29E8E" opacity="0.65" />
-      <circle cx="57.5" cy="39.5" r="2.7" fill="#F29E8E" opacity="0.65" />
+      <circle cx="22.5" cy="39.5" r="2.7" fill="#F29E8E" opacity="0.68" />
+      <circle cx="57.5" cy="39.5" r="2.7" fill="#F29E8E" opacity="0.68" />
 
-      {/* Expressive eyes */}
+      {/* Expressive eyes with natural periodic blink */}
       {mood === 'cheer' ? (
         <>
           <path
@@ -178,14 +188,14 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
           />
         </>
       ) : (
-        <>
+        <g className="mascot-eyes" style={{ transformOrigin: '40px 31.2px' }}>
           <circle cx="29.5" cy="31.2" r="4.6" fill="#FFFFFF" />
           <circle cx="50.5" cy="31.2" r="4.6" fill="#FFFFFF" />
           <circle cx="30" cy={isEncourage ? 32 : 31.2} r="2.6" fill="#181D29" />
           <circle cx="50" cy={isEncourage ? 32 : 31.2} r="2.6" fill="#181D29" />
           <circle cx="31.1" cy={isEncourage ? 30.8 : 30} r="1.05" fill="#FFFFFF" />
           <circle cx="51.1" cy={isEncourage ? 30.8 : 30} r="1.05" fill="#FFFFFF" />
-        </>
+        </g>
       )}
 
       {/* Button nose */}
@@ -226,12 +236,83 @@ export const Mascot: React.FC<MascotProps> = ({ mood = 'idle', size = 64, classN
 
       {/* Warm honey sparkle when cheering */}
       {mood === 'cheer' && (
-        <path
-          d="M66 9 L67.8 13.2 L72 15 L67.8 16.8 L66 21 L64.2 16.8 L60 15 L64.2 13.2 Z"
-          fill="#E8B03A"
-        />
+        <g className="mascot-sparkle" style={{ transformOrigin: '66px 15px' }}>
+          <path
+            d="M66 9 L67.8 13.2 L72 15 L67.8 16.8 L66 21 L64.2 16.8 L60 15 L64.2 13.2 Z"
+            fill="#E8B03A"
+          />
+          <circle cx="14" cy="14" r="2.2" fill="#E8B03A" opacity="0.85" />
+        </g>
       )}
     </svg>
+  );
+};
+
+const MASCOT_CHEERS: Record<LanguageCode, string[]> = {
+  ja: [
+    'がんばって！(Ganbatte!) You’ve got this!',
+    'すごい！(Sugoi!) Every phrase builds fluency.',
+    'いっしょに！(Issho ni!) Let’s practice together!',
+    'たのしいね！(Tanoshii ne!) Learning is fun!',
+  ],
+  en: [
+    'You’ve got this! One bite-sized round at a time.',
+    'High five! Consistency beats cramming every day.',
+    'Ready for a 2-minute win? Let’s dive in!',
+    'Brilliant work — your brain loves daily sparks!',
+  ],
+};
+
+interface InteractiveMascotProps {
+  language: LanguageCode;
+  soundEnabled: boolean;
+  size?: number;
+}
+
+/**
+ * Tappable Lenny companion that reacts with a cheerful animation, sound chime,
+ * and rotating bilingual encouragement bubble.
+ */
+export const InteractiveMascot: React.FC<InteractiveMascotProps> = ({
+  language,
+  soundEnabled,
+  size = 64,
+}) => {
+  const [tapCount, setTapCount] = useState(0);
+  const [excited, setExcited] = useState(false);
+
+  const lines = MASCOT_CHEERS[language];
+  const activeQuote = tapCount > 0 ? lines[(tapCount - 1) % lines.length] : null;
+
+  const handleBoop = () => {
+    const next = tapCount + 1;
+    setTapCount(next);
+    setExcited(true);
+    if (next % 3 === 0) {
+      playCelebrateSound(soundEnabled);
+    } else {
+      playTapSound(soundEnabled);
+    }
+    window.setTimeout(() => setExcited(false), 1400);
+  };
+
+  return (
+    <div className="interactive-mascot-wrap">
+      {activeQuote && (
+        <div className="mascot-speech-bubble" role="status" aria-live="polite" key={tapCount}>
+          <span>{activeQuote}</span>
+        </div>
+      )}
+      <button
+        type="button"
+        className={`mascot-tap-btn ${excited ? 'is-excited' : ''}`}
+        onClick={handleBoop}
+        aria-label="Say hi to Lenny the raccoon"
+        title="Tap Lenny for encouragement!"
+      >
+        <Mascot mood={excited ? 'cheer' : 'happy'} size={size} />
+      </button>
+    </div>
   );
 };
 

@@ -119,4 +119,23 @@ describe('LangLen App UI', () => {
     expect(enTrails.filter((el) => el.getAttribute('data-trail-variant') === 'step')).toHaveLength(4);
     expect(enTrails.filter((el) => el.getAttribute('data-trail-variant') === 'exit')).toHaveLength(4);
   });
+
+  it('supports interactive Lenny mascot pep-talk and 3D flip flashcards in Practice', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Skip for today/i }));
+
+    // Tap interactive Lenny mascot on Learn Hero
+    fireEvent.click(screen.getByRole('button', { name: /Say hi to Lenny/i }));
+    expect(screen.getByText(/Ganbatte!/i)).toBeInTheDocument();
+
+    // Open Practice -> Kana tracing canvas + 3D Flashcards flip mode
+    fireEvent.click(screen.getByRole('button', { name: /^Practice$/i }));
+    expect(screen.getByLabelText(/Interactive tracing canvas/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Flashcards/i }));
+    expect(screen.getByText(/Card 1 \//i)).toBeInTheDocument();
+    const flipCard = screen.getByRole('button', { name: /Front of flashcard/i });
+    fireEvent.click(flipCard);
+    expect(screen.getByRole('button', { name: /Back of flashcard/i })).toBeInTheDocument();
+  });
 });

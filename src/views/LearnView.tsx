@@ -29,8 +29,9 @@ import { getAllLessonsForLanguage, getUnitsForLanguage } from '../data/curriculu
 import { LANGUAGES, STAGE_META } from '../data/languages';
 import { getStoriesForLanguage } from '../data/stories';
 import { getTodayRecord } from '../lib/storage';
-import { Mascot } from '../components/Mascot';
+import { InteractiveMascot, Mascot } from '../components/Mascot';
 import { FootprintTrail, type FootprintTrailState } from '../components/FootprintTrail';
+import { HeroPanoramaArtwork, UnitArtwork } from '../components/SceneArtwork';
 
 interface LearnViewProps {
   state: UserState;
@@ -103,56 +104,69 @@ export const LearnView: React.FC<LearnViewProps> = ({
 
   return (
     <div className="learn-view">
-      {/* Minimalist Hero: Daily Goal Ring + Quick Continue */}
-      <section className="hero-card" aria-label="Daily progress summary">
-        <div className="hero-left">
-          <div className="goal-ring-wrap" aria-label={`Daily goal ${today.xp} of ${state.dailyGoalXp} XP`}>
-            <svg width="68" height="68" viewBox="0 0 68 68">
-              <circle
-                cx="34"
-                cy="34"
-                r={ringR}
-                className="ring-track"
-                strokeWidth="6"
-                fill="none"
-              />
-              <circle
-                cx="34"
-                cy="34"
-                r={ringR}
-                className={`ring-fill ${goalComplete ? 'complete' : ''}`}
-                strokeWidth="6"
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray={ringC}
-                strokeDashoffset={ringOffset}
-                transform="rotate(-90 34 34)"
-              />
-            </svg>
-            <span className="ring-center-label">{goalPct}%</span>
+      {/* Illustrated Editorial Hero: Cultural Panorama + Interactive Lenny + Daily Goal */}
+      <section className="hero-card hero-card-illustrated" aria-label="Daily progress summary">
+        <div className="hero-top-grid">
+          <div className="hero-left">
+            <div className="goal-ring-wrap" aria-label={`Daily goal ${today.xp} of ${state.dailyGoalXp} XP`}>
+              <svg width="68" height="68" viewBox="0 0 68 68">
+                <circle
+                  cx="34"
+                  cy="34"
+                  r={ringR}
+                  className="ring-track"
+                  strokeWidth="6"
+                  fill="none"
+                />
+                <circle
+                  cx="34"
+                  cy="34"
+                  r={ringR}
+                  className={`ring-fill ${goalComplete ? 'complete' : ''}`}
+                  strokeWidth="6"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={ringC}
+                  strokeDashoffset={ringOffset}
+                  transform="rotate(-90 34 34)"
+                />
+              </svg>
+              <span className="ring-center-label">{goalPct}%</span>
+            </div>
+
+            <div className="hero-copy">
+              <div className="hero-eyebrow">
+                <span>{langMeta.name}</span>
+                <span className="dot-sep">·</span>
+                <span>Zero to Hero</span>
+              </div>
+              <h1 className="hero-title">
+                {goalComplete
+                  ? 'Daily goal complete!'
+                  : today.xp > 0
+                    ? `${state.dailyGoalXp - today.xp} XP to daily goal`
+                    : 'Ready for a 2-minute play?'}
+              </h1>
+              <div className="hero-meta">
+                <span className="meta-pill">
+                  <Flame size={14} /> {state.currentStreak}d streak
+                </span>
+                <span className="meta-pill">
+                  <Shield size={14} /> {state.streakFreezes} freeze
+                </span>
+                <span className="meta-pill">{today.xp} / {state.dailyGoalXp} XP today</span>
+              </div>
+            </div>
           </div>
 
-          <div className="hero-copy">
-            <div className="hero-eyebrow">
-              <span>{langMeta.name}</span>
-              <span className="dot-sep">·</span>
-              <span>Zero to Hero</span>
-            </div>
-            <h1 className="hero-title">
-              {goalComplete
-                ? 'Daily goal complete!'
-                : today.xp > 0
-                  ? `${state.dailyGoalXp - today.xp} XP to daily goal`
-                  : 'Ready for a 2-minute play?'}
-            </h1>
-            <div className="hero-meta">
-              <span className="meta-pill">
-                <Flame size={14} /> {state.currentStreak}d streak
-              </span>
-              <span className="meta-pill">
-                <Shield size={14} /> {state.streakFreezes} freeze
-              </span>
-              <span className="meta-pill">{today.xp} / {state.dailyGoalXp} XP today</span>
+          <div className="hero-visual-stage">
+            <HeroPanoramaArtwork language={state.activeLanguage} />
+            <div className="hero-mascot-dock">
+              <InteractiveMascot
+                language={state.activeLanguage}
+                soundEnabled={state.settings.soundEnabled}
+                size={68}
+              />
             </div>
           </div>
         </div>
@@ -265,6 +279,9 @@ export const LearnView: React.FC<LearnViewProps> = ({
 
               <section className={`unit-section accent-${unit.accent}`}>
                 <div className="unit-header">
+                  <div className="unit-art-badge" aria-hidden="true">
+                    <UnitArtwork unitId={unit.id} />
+                  </div>
                   <div className="unit-header-main">
                     <span className="unit-kicker">
                       Unit {unit.order} · {completedInUnit}/{unit.lessons.length} done
@@ -285,7 +302,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
 
                 {isGuideOpen && (
                   <div className="unit-tip-box" role="note">
-                    <Mascot mood="happy" size={40} />
+                    <Mascot mood="happy" size={44} />
                     <p>{unit.guideTip}</p>
                   </div>
                 )}
@@ -320,7 +337,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
                         >
                           {isCurrent && (
                             <div className="path-mascot-float" aria-hidden="true">
-                              <Mascot mood="idle" size={56} />
+                              <Mascot mood="idle" size={58} />
                             </div>
                           )}
 

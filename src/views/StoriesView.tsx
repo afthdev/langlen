@@ -3,6 +3,8 @@ import { BookOpen, CheckCircle2, Clock, MapPin, Play, Sparkles } from 'lucide-re
 import type { StoryEpisode, UserState } from '../types/langlen';
 import { getStoriesForLanguage } from '../data/stories';
 import { LANGUAGES, STAGE_META } from '../data/languages';
+import { StoryPostcardArtwork } from '../components/SceneArtwork';
+import { InteractiveMascot } from '../components/Mascot';
 
 interface StoriesViewProps {
   state: UserState;
@@ -19,18 +21,27 @@ export const StoriesView: React.FC<StoriesViewProps> = ({ state, onStartStory })
   return (
     <div className="stories-view">
       <section className="campaign-hero">
-        <div className="campaign-hero-copy">
-          <span className="pill-soft">
-            <BookOpen size={13} /> Campaign Story · {langMeta.name}
-          </span>
-          <h1>
-            {lang === 'ja' ? "Lenny's Tokyo to Kyoto Adventure" : "The World Traveler's Chronicle"}
-          </h1>
-          <p>
-            {lang === 'ja'
-              ? 'Follow an interactive 6-chapter journey from landing at Narita (Zero) to sunset conversations in Kyoto (Hero).'
-              : 'Live through 6 playable chapters from your first morning in London (Zero) to fluent rooftop conversations (Hero).'}
-          </p>
+        <div className="campaign-hero-main">
+          <div className="campaign-hero-copy">
+            <span className="pill-soft">
+              <BookOpen size={13} /> Campaign Story · {langMeta.name}
+            </span>
+            <h1>
+              {lang === 'ja' ? "Lenny's Tokyo to Kyoto Adventure" : "The World Traveler's Chronicle"}
+            </h1>
+            <p>
+              {lang === 'ja'
+                ? 'Follow an interactive 6-chapter journey from landing at Narita (Zero) to sunset conversations in Kyoto (Hero).'
+                : 'Live through 6 playable chapters from your first morning in London (Zero) to fluent rooftop conversations (Hero).'}
+            </p>
+          </div>
+          <div className="campaign-mascot-col">
+            <InteractiveMascot
+              language={lang}
+              soundEnabled={state.settings.soundEnabled}
+              size={64}
+            />
+          </div>
         </div>
 
         <div className="campaign-progress-box">
@@ -47,17 +58,21 @@ export const StoriesView: React.FC<StoriesViewProps> = ({ state, onStartStory })
       </section>
 
       <div className="stories-timeline">
-        {stories.map((story) => {
+        {stories.map((story, idx) => {
           const done = Boolean(state.completedStories[story.id]);
           const stageInfo = STAGE_META[story.stage];
 
           return (
             <article
               key={story.id}
-              className={`story-card accent-${story.accent} ${done ? 'completed' : ''}`}
+              className={`story-card accent-${story.accent} ${done ? 'completed' : ''} stagger-in`}
+              style={{ ['--stagger-i' as string]: idx }}
             >
-              <div className="story-chapter-badge">
-                {done ? <CheckCircle2 size={20} /> : <span>Ch.{story.chapter}</span>}
+              <div className="story-postcard-wrap">
+                <StoryPostcardArtwork storyId={story.id} />
+                <div className="story-chapter-badge story-chapter-float">
+                  {done ? <CheckCircle2 size={16} /> : <span>Ch.{story.chapter}</span>}
+                </div>
               </div>
 
               <div className="story-card-body">

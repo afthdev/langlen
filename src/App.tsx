@@ -315,6 +315,9 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <TopBar
         state={state}
         onSelectLanguage={handleSelectLanguage}
@@ -345,7 +348,7 @@ export function App() {
         </div>
       )}
 
-      <main className="main-container">
+      <main id="main-content" className="main-container" tabIndex={-1}>
         {activeTab === 'learn' && (
           <LearnView
             state={state}

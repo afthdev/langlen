@@ -17,6 +17,7 @@ import {
   speakPhrase,
 } from '../lib/audio';
 import { Mascot } from '../components/Mascot';
+import { StoryPostcardArtwork } from '../components/SceneArtwork';
 
 interface StoryPlayerProps {
   episode: StoryEpisode;
@@ -164,18 +165,23 @@ export const StoryPlayer: React.FC<StoryPlayerProps> = ({
       </header>
 
       <main className="story-stage">
-        <div className="story-header-card">
-          <span className="story-setting">
-            <MapPin size={13} /> Chapter {episode.chapter} · {episode.setting}
-          </span>
-          <h1>{episode.title}</h1>
+        <div className="story-header-card story-header-illustrated">
+          <div className="story-header-art" aria-hidden="true">
+            <StoryPostcardArtwork storyId={episode.id} />
+          </div>
+          <div className="story-header-copy">
+            <span className="story-setting">
+              <MapPin size={13} /> Chapter {episode.chapter} · {episode.setting}
+            </span>
+            <h1>{episode.title}</h1>
+          </div>
         </div>
 
         <div className="story-feed">
           {visibleBeats.map((beat) => {
             if (beat.kind === 'narrator') {
               return (
-                <div key={beat.id} className="story-narrator-card">
+                <div key={beat.id} className="story-narrator-card story-beat-enter">
                   <span className="narrator-tag">{beat.translation}</span>
                   <p>{beat.text}</p>
                 </div>
@@ -186,7 +192,7 @@ export const StoryPlayer: React.FC<StoryPlayerProps> = ({
               return (
                 <div
                   key={beat.id}
-                  className={`story-line-row ${beat.side === 'right' ? 'right' : 'left'}`}
+                  className={`story-line-row story-beat-enter ${beat.side === 'right' ? 'right' : 'left'}`}
                 >
                   <div className="story-bubble">
                     <div className="chat-speaker-row">

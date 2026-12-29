@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Sparkles, Volume2 } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Eraser, PenTool, Sparkles, Volume2 } from 'lucide-react';
 import { KANA_CHART, type KanaEntry } from '../data/languages';
-import { playTapSound, speakPhrase } from '../lib/audio';
+import { playCelebrateSound, playTapSound, speakPhrase } from '../lib/audio';
 
 type KanaMode = 'hiragana' | 'katakana' | 'both';
 
@@ -12,12 +12,96 @@ interface KanaStudioProps {
 export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
   const [scriptMode, setScriptMode] = useState<KanaMode>('hiragana');
   const [selected, setSelected] = useState<KanaEntry>(KANA_CHART[0]);
+  const [showTracePad, setShowTracePad] = useState(true);
+  const [strokeCount, setStrokeCount] = useState(0);
+  const [tracedBurst, setTracedBurst] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isDrawingRef = useRef(false);
+  const lastPtRef = useRef<{ x: number; y: number } | null>(null);
+
+  const activeGlyph = scriptMode === 'katakana' ? selected.katakana : selected.hiragana;
+
+  const clearCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setStrokeCount(0);
+    setTracedBurst(false);
+  }, []);
+
+  // Clear ink pad whenever user switches character or script
+  useEffect(() => {
+    clearCanvas();
+  }, [activeGlyph, clearCanvas]);
 
   const handleTap = (entry: KanaEntry) => {
     playTapSound(soundEnabled);
     setSelected(entry);
     const charToSpeak = scriptMode === 'katakana' ? entry.katakana : entry.hiragana;
     speakPhrase(charToSpeak, 'ja', { enabled: true });
+  };
+
+  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.setPointerCapture?.(e.pointerId);
+    const pt = getCanvasPoint(e);
+    isDrawingRef.current = true;
+    lastPtRef.current = pt;
+
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#E2A72E';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    setStrokeCount((c) => c + 1);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current) return;
+    const canvas = canvasRef.current;
+    if (!canvas || !lastPtRef.current) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const pt = getCanvasPoint(e);
+    ctx.strokeStyle = '#E2A72E';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lastPtRef.current.x, lastPtRef.current.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+    lastPtRef.current = pt;
+  };
+
+  const handlePointerUp = () => {
+    isDrawingRef.current = false;
+    lastPtRef.current = null;
+  };
+
+  const handleStampNice = () => {
+    if (strokeCount === 0) return;
+    setTracedBurst(true);
+    playCelebrateSound(soundEnabled);
+    speakPhrase(activeGlyph, 'ja', { enabled: soundEnabled });
+    window.setTimeout(() => setTracedBurst(false), 1400);
   };
 
   return (
@@ -31,7 +115,7 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
             <Sparkles size={17} /> Hiragana &amp; Katakana Alphabets
           </h2>
           <p className="card-subtitle">
-            Tap any Japanese character to hear its sound with Latin romaji &amp; examples
+            Tap any Japanese character to hear its sound, then trace it on the calligraphy pad
           </p>
         </div>
 
@@ -60,44 +144,104 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
         </div>
       </div>
 
-      {/* Selected character inspector with audio */}
-      <div className="kana-spotlight" role="status">
-        <div className="kana-spotlight-glyphs">
-          <div className="spotlight-char-pair">
-            <span className="spotlight-main" lang="ja">
-              {scriptMode === 'katakana' ? selected.katakana : selected.hiragana}
-            </span>
-            <span className="spotlight-twin" lang="ja">
-              {scriptMode === 'katakana' ? selected.hiragana : selected.katakana}
-            </span>
+      {/* Selected character inspector with audio & interactive calligraphy tracing pad */}
+      <div className="kana-spotlight-grid">
+        <div className="kana-spotlight" role="status">
+          <div className="kana-spotlight-glyphs">
+            <div className="spotlight-char-pair">
+              <span className="spotlight-main" lang="ja" key={activeGlyph}>
+                {activeGlyph}
+              </span>
+              <span className="spotlight-twin" lang="ja">
+                {scriptMode === 'katakana' ? selected.hiragana : selected.katakana}
+              </span>
+            </div>
+            <div className="spotlight-info">
+              <div className="spotlight-romaji-row">
+                <strong>{selected.romaji}</strong>
+                <span className="spotlight-row-tag">{selected.row}</span>
+              </div>
+              <span className="spotlight-hint">Sound: {selected.hint}</span>
+              <div className="spotlight-examples">
+                <span>Hiragana: {selected.exampleHira}</span>
+                <span>Katakana: {selected.exampleKata}</span>
+              </div>
+            </div>
           </div>
-          <div className="spotlight-info">
-            <div className="spotlight-romaji-row">
-              <strong>{selected.romaji}</strong>
-              <span className="spotlight-row-tag">{selected.row}</span>
-            </div>
-            <span className="spotlight-hint">Sound: {selected.hint}</span>
-            <div className="spotlight-examples">
-              <span>Hiragana: {selected.exampleHira}</span>
-              <span>Katakana: {selected.exampleKata}</span>
-            </div>
+
+          <div className="spotlight-btn-col">
+            <button
+              type="button"
+              className="audio-btn"
+              onClick={() => speakPhrase(activeGlyph, 'ja', { enabled: true })}
+              aria-label={`Play sound for ${selected.romaji}`}
+            >
+              <Volume2 size={20} />
+            </button>
+            <button
+              type="button"
+              className={`filter-chip trace-toggle-btn ${showTracePad ? 'active' : ''}`}
+              onClick={() => setShowTracePad((v) => !v)}
+              aria-pressed={showTracePad}
+            >
+              <PenTool size={13} />
+              <span>Trace</span>
+            </button>
           </div>
         </div>
 
-        <button
-          type="button"
-          className="audio-btn"
-          onClick={() =>
-            speakPhrase(
-              scriptMode === 'katakana' ? selected.katakana : selected.hiragana,
-              'ja',
-              { enabled: true },
-            )
-          }
-          aria-label={`Play sound for ${selected.romaji}`}
-        >
-          <Volume2 size={20} />
-        </button>
+        {showTracePad && (
+          <div className={`kana-trace-card ${tracedBurst ? 'is-burst' : ''}`}>
+            <div className="kana-trace-head">
+              <span className="kana-trace-label">
+                <PenTool size={13} /> Trace &ldquo;{activeGlyph}&rdquo; ({selected.romaji})
+              </span>
+              <div className="kana-trace-actions">
+                <button
+                  type="button"
+                  className="trace-mini-btn"
+                  onClick={clearCanvas}
+                  aria-label="Clear tracing canvas"
+                  title="Clear"
+                >
+                  <Eraser size={13} />
+                </button>
+                <button
+                  type="button"
+                  className="trace-mini-btn trace-check-btn"
+                  disabled={strokeCount === 0}
+                  onClick={handleStampNice}
+                  aria-label="Check traced character"
+                  title="Celebrate trace"
+                >
+                  <Check size={13} />
+                </button>
+              </div>
+            </div>
+
+            <div className="kana-trace-stage">
+              <span className="kana-trace-guide" lang="ja" aria-hidden="true">
+                {activeGlyph}
+              </span>
+              <canvas
+                ref={canvasRef}
+                width={180}
+                height={140}
+                className="kana-trace-canvas"
+                aria-label={`Interactive tracing canvas for ${activeGlyph}`}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+              />
+              {tracedBurst && (
+                <span className="trace-stamp" role="status">
+                  きれい! Nice!
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Interactive 46-character Grid */}
