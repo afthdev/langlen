@@ -373,6 +373,18 @@ button {
   flex: 1;
 }
 
+.app-watermark {
+  max-width: 788px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px 14px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
 .btn-tactile {
   display: inline-flex;
   align-items: center;

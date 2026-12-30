@@ -380,6 +380,10 @@ export function App() {
         )}
       </main>
 
+      <footer className="app-watermark">
+        <span>Crafted by afthdev.ai</span>
+      </footer>
+
       <BottomNav
         activeTab={activeTab}
         onChangeTab={(tab) => {

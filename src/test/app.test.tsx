@@ -90,6 +90,7 @@ describe('LangLen App UI', () => {
     expect(screen.getByRole('button', { name: /^English$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open hearts and boosts/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open settings/i })).toBeInTheDocument();
+    expect(screen.getByText('Crafted by afthdev.ai')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Open hearts and boosts/i }));
     expect(screen.getByText('Hearts & Boosts')).toBeInTheDocument();
