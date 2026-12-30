@@ -333,10 +333,13 @@ export const LearnView: React.FC<LearnViewProps> = ({
                       <React.Fragment key={lesson.id}>
                         <div
                           className={`path-row ${isCurrent ? 'has-start-pill' : ''}`}
-                          style={{ transform: `translateX(${offset}px)` }}
+                          style={{ '--node-offset': `${offset}px` } as React.CSSProperties}
                         >
                           {isCurrent && (
-                            <div className="path-mascot-float" aria-hidden="true">
+                            <div
+                              className={`path-mascot-float ${offset < 0 ? 'dock-right' : 'dock-left'}`}
+                              aria-hidden="true"
+                            >
                               <Mascot mood="idle" size={58} />
                             </div>
                           )}

@@ -147,21 +147,33 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         </div>
 
         <div className="bar-chart-wrap">
-          <div
-            className="goal-line"
-            style={{ bottom: `${Math.min(92, Math.round((state.dailyGoalXp / maxChartXp) * 100))}%` }}
-          >
-            <span>Goal {state.dailyGoalXp}</span>
+          <div className="bars-vals-row">
+            {weeklyPoints.map((pt) => (
+              <span key={`${pt.key}-val`} className="bar-val">
+                {pt.xp > 0 ? pt.xp : ''}
+              </span>
+            ))}
           </div>
 
-          <div className="bars-row">
-            {weeklyPoints.map((pt) => {
-              const heightPct = pt.xp > 0 ? Math.max(8, Math.round((pt.xp / maxChartXp) * 100)) : 4;
-              const hitGoal = pt.xp >= state.dailyGoalXp;
-              return (
-                <div key={pt.key} className="bar-col">
-                  <span className="bar-val">{pt.xp > 0 ? pt.xp : ''}</span>
-                  <div className="bar-track">
+          <div className="bars-plot-area">
+            <div
+              className="goal-line"
+              style={{
+                bottom: `${Math.min(100, Math.round((state.dailyGoalXp / maxChartXp) * 1000) / 10)}%`,
+              }}
+            >
+              <span>Goal {state.dailyGoalXp}</span>
+            </div>
+
+            <div className="bars-track-row">
+              {weeklyPoints.map((pt) => {
+                const heightPct =
+                  pt.xp > 0
+                    ? Math.max(8, Math.round((pt.xp / maxChartXp) * 1000) / 10)
+                    : 4;
+                const hitGoal = pt.xp >= state.dailyGoalXp;
+                return (
+                  <div key={pt.key} className="bar-track">
                     <div
                       className={`bar-fill ${hitGoal ? 'hit' : pt.xp > 0 ? 'partial' : 'empty'} ${
                         pt.isToday ? 'today' : ''
@@ -170,10 +182,17 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                       title={`${formatFriendlyDate(pt.key)}: ${pt.xp} XP`}
                     />
                   </div>
-                  <span className={`bar-day ${pt.isToday ? 'today' : ''}`}>{pt.label}</span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="bars-days-row">
+            {weeklyPoints.map((pt) => (
+              <span key={`${pt.key}-day`} className={`bar-day ${pt.isToday ? 'today' : ''}`}>
+                {pt.label}
+              </span>
+            ))}
           </div>
         </div>
       </section>

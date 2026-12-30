@@ -246,12 +246,21 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
             </div>
 
             <div className="flashcard-scene">
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
+                aria-pressed={isFlipped}
                 className={`flashcard-card ${isFlipped ? 'is-flipped' : ''}`}
                 onClick={() => {
                   playTapSound(state.settings.soundEnabled);
                   setIsFlipped((f) => !f);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    playTapSound(state.settings.soundEnabled);
+                    setIsFlipped((f) => !f);
+                  }
                 }}
                 aria-label={
                   isFlipped
@@ -259,7 +268,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     : `Front of flashcard: ${activeCard.term}. Click to reveal meaning`
                 }
               >
-                <div className="flashcard-face flashcard-front">
+                <div className="flashcard-face flashcard-front" aria-hidden={isFlipped}>
                   <span className="flashcard-hint-kicker">
                     <RotateCw size={12} /> Tap card to flip
                   </span>
@@ -274,7 +283,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   )}
                 </div>
 
-                <div className="flashcard-face flashcard-back">
+                <div className="flashcard-face flashcard-back" aria-hidden={!isFlipped}>
                   <span className="flashcard-hint-kicker">Meaning &amp; Example</span>
                   <strong className="flashcard-meaning">{activeCard.meaning}</strong>
                   <p className="flashcard-example">{activeCard.example}</p>
@@ -282,7 +291,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     <p className="flashcard-example-trans">{activeCard.exampleMeaning}</p>
                   )}
                 </div>
-              </button>
+              </div>
             </div>
 
             <div className="flashcard-controls">

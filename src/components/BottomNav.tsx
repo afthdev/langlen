@@ -11,12 +11,13 @@ interface BottomNavProps {
 const ITEMS: Array<{
   id: AppTab;
   label: string;
+  ariaLabel?: string;
   icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
 }> = [
   { id: 'learn', label: 'Learn', icon: Compass },
   { id: 'stories', label: 'Stories', icon: BookOpen },
   { id: 'practice', label: 'Practice', icon: Zap },
-  { id: 'progress', label: 'Daily Record', icon: BarChart3 },
+  { id: 'progress', label: 'Record', ariaLabel: 'Daily Record', icon: BarChart3 },
 ];
 
 export const BottomNav: React.FC<BottomNavProps> = ({
@@ -35,6 +36,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               type="button"
               className={`nav-item ${active ? 'active' : ''}`}
+              aria-label={item.ariaLabel}
               aria-current={active ? 'page' : undefined}
               onClick={() => onChangeTab(item.id)}
             >

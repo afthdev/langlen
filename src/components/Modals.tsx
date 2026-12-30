@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Gem,
   Heart,
@@ -24,6 +24,25 @@ interface SettingsModalProps {
   onResetProgress: () => void;
 }
 
+function useModalAccessibility(onClose: () => void) {
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+}
+
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   state,
   onClose,
@@ -34,10 +53,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onResetProgress,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  useModalAccessibility(onClose);
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Settings">
-      <div className="modal-card">
+    <div
+      className="modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-card" role="dialog" aria-modal="true" aria-label="Settings">
         <div className="modal-header">
           <h2>Settings</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
@@ -171,9 +196,16 @@ export const HeartsShopModal: React.FC<HeartsShopModalProps> = ({
   onBuyHeartRefill,
   onBuyStreakFreeze,
 }) => {
+  useModalAccessibility(onClose);
+
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Hearts and Boosts">
-      <div className="modal-card">
+    <div
+      className="modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-card" role="dialog" aria-modal="true" aria-label="Hearts and Boosts">
         <div className="modal-header">
           <h2>Hearts & Boosts</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close shop">

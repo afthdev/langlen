@@ -444,6 +444,11 @@ export function markDailyHiraganaResult(
   const now = result.now ?? Date.now();
   const todayKey = toDateKey(new Date(now));
 
+  // Prevent duplicate XP/Gem rewards on the same day while still allowing replays
+  if (state.dailyKanaHandledDate === todayKey) {
+    return state;
+  }
+
   if (!result.solved) {
     return {
       ...state,

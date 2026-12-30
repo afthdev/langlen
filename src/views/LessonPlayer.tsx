@@ -267,11 +267,22 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     }
   }, [attempts, bestCombo, feedback, finishLesson, firstTryCorrect, queue.length, stepIdx]);
 
-  // Keyboard ergonomics (1-4 for options, Enter to check/continue)
+  // Keyboard ergonomics (1-4 for options, Enter to check/continue when not focused on a control)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (finished || outOfHearts || !currentExercise) return;
       if (e.key === 'Enter') {
+        const activeEl = document.activeElement;
+        if (
+          activeEl instanceof HTMLElement &&
+          (activeEl.tagName === 'BUTTON' ||
+            activeEl.tagName === 'A' ||
+            activeEl.tagName === 'INPUT' ||
+            activeEl.tagName === 'SELECT' ||
+            activeEl.tagName === 'TEXTAREA')
+        ) {
+          return;
+        }
         e.preventDefault();
         if (feedback) {
           handleContinue();

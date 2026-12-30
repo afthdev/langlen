@@ -17,19 +17,65 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
   const [tracedBurst, setTracedBurst] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const dprRef = useRef(1);
+  const burstTimerRef = useRef<number | null>(null);
   const isDrawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
 
   const activeGlyph = scriptMode === 'katakana' ? selected.katakana : selected.hiragana;
+
+  const syncCanvasResolution = useCallback(() => {
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    if (!canvas || !stage) return;
+    const rect = stage.getBoundingClientRect();
+    const cssWidth = rect.width > 0 ? rect.width : 180;
+    const cssHeight = rect.height > 0 ? rect.height : 132;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const targetW = Math.max(1, Math.round(cssWidth * dpr));
+    const targetH = Math.max(1, Math.round(cssHeight * dpr));
+    dprRef.current = dpr;
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+      setStrokeCount(0);
+    }
+  }, []);
 
   const clearCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.save?.();
+    ctx.setTransform?.(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore?.();
     setStrokeCount(0);
     setTracedBurst(false);
+  }, []);
+
+  // Keep canvas backing store matched to CSS rect * devicePixelRatio for crisp 1:1 strokes
+  useEffect(() => {
+    if (!showTracePad) return;
+    syncCanvasResolution();
+    const stage = stageRef.current;
+    if (!stage || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      syncCanvasResolution();
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [showTracePad, syncCanvasResolution]);
+
+  // Clear burst timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+      }
+    };
   }, []);
 
   // Clear ink pad whenever user switches character or script
@@ -49,14 +95,15 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
     };
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    syncCanvasResolution();
     canvas.setPointerCapture?.(e.pointerId);
     const pt = getCanvasPoint(e);
     isDrawingRef.current = true;
@@ -64,6 +111,8 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
 
     const ctx = canvas.getContext('2d');
     if (ctx) {
+      const dpr = dprRef.current;
+      ctx.setTransform?.(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#E2A72E';
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
@@ -79,7 +128,9 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const dpr = dprRef.current;
     const pt = getCanvasPoint(e);
+    ctx.setTransform?.(dpr, 0, 0, dpr, 0, 0);
     ctx.strokeStyle = '#E2A72E';
     ctx.lineWidth = 9;
     ctx.lineCap = 'round';
@@ -101,7 +152,13 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
     setTracedBurst(true);
     playCelebrateSound(soundEnabled);
     speakPhrase(activeGlyph, 'ja', { enabled: soundEnabled });
-    window.setTimeout(() => setTracedBurst(false), 1400);
+    if (burstTimerRef.current !== null) {
+      window.clearTimeout(burstTimerRef.current);
+    }
+    burstTimerRef.current = window.setTimeout(() => {
+      setTracedBurst(false);
+      burstTimerRef.current = null;
+    }, 1400);
   };
 
   return (
@@ -219,14 +276,14 @@ export const KanaStudio: React.FC<KanaStudioProps> = ({ soundEnabled }) => {
               </div>
             </div>
 
-            <div className="kana-trace-stage">
+            <div className="kana-trace-stage" ref={stageRef}>
               <span className="kana-trace-guide" lang="ja" aria-hidden="true">
                 {activeGlyph}
               </span>
               <canvas
                 ref={canvasRef}
                 width={180}
-                height={140}
+                height={132}
                 className="kana-trace-canvas"
                 aria-label={`Interactive tracing canvas for ${activeGlyph}`}
                 onPointerDown={handlePointerDown}

@@ -98,6 +98,16 @@ describe('LangLen storage, daily record, streak & daily Hiragana engine', () => 
     expect(solvedState.currentStreak).toBe(1);
     expect(solvedState.dailyKanaSolvedCount).toBe(1);
     expect(shouldShowDailyHiraganaPopup(solvedState, day1)).toBe(false);
+    // Re-practicing on the same day does not re-grant duplicate XP or gems
+    const replaySameDay = markDailyHiraganaResult(solvedState, {
+      solved: true,
+      kana: 'あ',
+      romaji: 'a',
+      now: day1,
+    });
+    expect(replaySameDay.totalXp).toBe(solvedState.totalXp);
+    expect(replaySameDay.gems).toBe(solvedState.gems);
+    expect(replaySameDay.dailyKanaSolvedCount).toBe(1);
     // Shows again on the next day!
     expect(shouldShowDailyHiraganaPopup(solvedState, day2)).toBe(true);
   });

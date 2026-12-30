@@ -24,6 +24,7 @@ import {
 } from './lib/storage';
 import { buildPracticeLesson } from './lib/blitzGenerator';
 import { playCelebrateSound, playTapSound } from './lib/audio';
+import { toDateKey } from './lib/date';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import { HeartsShopModal, SettingsModal } from './components/Modals';
@@ -391,6 +392,7 @@ export function App() {
       {showDailyKana && state.activeLanguage === 'ja' && (
         <DailyHiraganaModal
           soundEnabled={state.settings.soundEnabled}
+          alreadyClaimedToday={state.dailyKanaHandledDate === toDateKey()}
           onResult={handleDailyKanaResult}
           onSkip={handleSkipDailyKana}
         />

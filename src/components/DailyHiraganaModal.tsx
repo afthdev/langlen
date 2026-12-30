@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Gem, Sparkles, Volume2, X, XCircle } from 'lucide-react';
 import { getDailyHiraganaChallenge } from '../data/languages';
 import { toDateKey } from '../lib/date';
@@ -8,20 +8,40 @@ import { Mascot } from './Mascot';
 
 interface DailyHiraganaModalProps {
   soundEnabled: boolean;
+  alreadyClaimedToday?: boolean;
   onResult: (result: { solved: boolean; kana: string; romaji: string }) => void;
   onSkip: () => void;
 }
 
 export const DailyHiraganaModal: React.FC<DailyHiraganaModalProps> = ({
   soundEnabled,
+  alreadyClaimedToday = false,
   onResult,
   onSkip,
 }) => {
   const todayKey = useMemo(() => toDateKey(), []);
   const challenge = useMemo(() => getDailyHiraganaChallenge(todayKey), [todayKey]);
 
+  const [wasAlreadyClaimed] = useState(alreadyClaimedToday);
   const [pickedRomaji, setPickedRomaji] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onSkip();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onSkip]);
 
   const isCorrect = submitted && pickedRomaji === challenge.target.romaji;
 
@@ -48,11 +68,16 @@ export const DailyHiraganaModal: React.FC<DailyHiraganaModalProps> = ({
   return (
     <div
       className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Daily Hiragana Challenge"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onSkip();
+      }}
     >
-      <div className="modal-card daily-kana-card">
+      <div
+        className="modal-card daily-kana-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Daily Hiragana Challenge"
+      >
         <div className="modal-header">
           <span className="pill-soft">
             <Sparkles size={13} /> Daily Hiragana Spark
@@ -67,14 +92,20 @@ export const DailyHiraganaModal: React.FC<DailyHiraganaModalProps> = ({
           </button>
         </div>
 
-        <div className="daily-kana-body">
+        <div className="modal-body daily-kana-body">
           <div className="daily-kana-top">
             <Mascot mood={submitted ? (isCorrect ? 'cheer' : 'encourage') : 'happy'} size={58} />
             <div className="daily-kana-copy">
               <h2>Guess today&apos;s Hiragana!</h2>
               <p>
-                Optional 5-second warm-up · answer right to convert into{' '}
-                <strong>+{DAILY_KANA_XP} XP</strong>!
+                {wasAlreadyClaimed ? (
+                  <>Optional warm-up replay · today&apos;s daily bonus is already recorded.</>
+                ) : (
+                  <>
+                    Optional 5-second warm-up · answer right to convert into{' '}
+                    <strong>+{DAILY_KANA_XP} XP</strong>!
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -128,8 +159,14 @@ export const DailyHiraganaModal: React.FC<DailyHiraganaModalProps> = ({
                   <>
                     <CheckCircle2 size={18} />
                     <strong>
-                      Spot on! +{DAILY_KANA_XP} XP &amp; +{DAILY_KANA_GEMS}{' '}
-                      <Gem size={13} />
+                      {wasAlreadyClaimed ? (
+                        <>Spot on! Practice replay complete</>
+                      ) : (
+                        <>
+                          Spot on! +{DAILY_KANA_XP} XP &amp; +{DAILY_KANA_GEMS}{' '}
+                          <Gem size={13} />
+                        </>
+                      )}
                     </strong>
                   </>
                 ) : (
